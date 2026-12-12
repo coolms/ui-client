@@ -1,0 +1,88 @@
+# @coolms/ui-client
+
+The shared cores of the CoolMS UI kits, without a framework. A core holds a component's state, its rules and its
+keyboard; the Angular kit (`@coolms/ui-angular`) and the React kit draw it. Nothing here touches the page: every
+operation is a pure function from one state to the next, so a core runs and is tested in Node.
+
+The first core is a **dual listbox**: the items available on one side, those chosen on the other, each side a list with
+its own search, its own selection and its own place for the keyboard.
+
+## Install
+
+```sh
+npm install @coolms/ui-client
+```
+
+ES modules with their type declarations; no runtime dependencies.
+
+## The dual listbox
+
+```ts
+import { createDualListbox, chosenIds, moveSelected, pick, setSearch, visible } from '@coolms/ui-client';
+
+let state = createDualListbox(
+    [
+        { id: 'users', label: 'Users', description: 'Signs in to Workspace.' },
+        { id: 'content', label: 'Content', description: 'Writes and publishes pages.' },
+        { id: 'admin', label: 'Administrators', fixed: true },
+    ],
+    ['users'],
+);
+
+state = setSearch(state, 'available', 'pages');      // the available side shows Content alone
+state = pick(state, 'available', 'content');          // Content selected
+const step = moveSelected(state, 'available');        // Content to the chosen side
+state = step.state;
+
+visible(state, 'chosen');   // Users, Content
+chosenIds(state);           // ['users', 'content'], in the items' order
+step.event;                 // { moved: ['content'], to: 'chosen' }: say it to a screen reader in your words
+```
+
+### Items
+
+| Field | |
+|---|---|
+| `id` | Stable, unique. |
+| `label` | What a person reads. |
+| `description` | A line under the label (optional). |
+| `fixed` | Shown, but never selected or moved (optional). |
+
+Both sides keep the items' order. A search matches every word of it in the label or the description, case and accents
+aside.
+
+### Operations
+
+| Function | |
+|---|---|
+| `createDualListbox(items, chosenIds)` | The state; ids naming no item are left out. |
+| `visible(state, side)` | What a side shows: its own items that answer its search. |
+| `setSearch(state, side, text)` | A side's search; its selection keeps only what is still shown. |
+| `pick(state, side, id, { range?, toggle? })` | A click: the item alone, added or taken away (toggle), or the anchor's range to it (range). |
+| `selectAll(state, side)` | Every item a side shows (Ctrl+A). |
+| `moveSelected(state, from)` | The move buttons: the selection to the other side, where it arrives selected. |
+| `moveAll(state, from)` | Everything a side shows. |
+| `moveOne(state, from, id)` | A double-click: that item alone. |
+| `key(state, side, { key, shift?, mod? })` | A key on a side's list; `handled: false` leaves it to the page. |
+| `chosenIds(state)` | The value a form keeps. |
+
+A move returns `{ state, event }`; the event names the ids moved, in the items' order, and the side they went to, or
+is `null` when nothing moved.
+
+### Keyboard
+
+| Key | On a side's list |
+|---|---|
+| ArrowUp, ArrowDown | The keyboard place, one item; with Shift, the selection grows with it. |
+| Home, End | The first or the last item; with Shift, the range to it. |
+| Space | The item under the keyboard selected or not. |
+| Enter | The selection, or the item under the keyboard, to the other side. |
+| Delete, Backspace | On the chosen side, as Enter: back to the available side. |
+| Ctrl+A (Cmd+A) | Every item shown selected. |
+
+A wrapper draws each side as a `listbox` with `aria-multiselectable`, each item an `option` with `aria-selected`, and
+points `aria-activedescendant` at the side's `active` item.
+
+## License
+
+MIT

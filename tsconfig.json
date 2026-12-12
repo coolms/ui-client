@@ -1,0 +1,22 @@
+{
+    // The sources and their Vitest tests (src/**/*.test.ts), plain TypeScript: no framework's compiler.
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "lib": ["ES2022"],
+        "strict": true,
+        "noImplicitOverride": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUncheckedIndexedAccess": false,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "isolatedModules": true,
+        "types": ["vitest/globals"],
+        "paths": {
+            "@coolms/ui-client": ["./src/index.ts"]
+        }
+    },
+    "include": ["src/**/*.ts"]
+}

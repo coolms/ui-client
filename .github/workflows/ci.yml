@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+# A newer push to the same branch or pull request cancels the run it supersedes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Plain TypeScript, no framework: typecheck, the tests in Node, and the build, on every supported Node line, from the
+  # committed lockfile.
+  ci:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24', '26']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Node itself imports the built package
+        run: node --input-type=module -e "const m = await import('./dist/index.js'); if (typeof m.createDualListbox !== 'function') process.exit(1); console.log('CLEAR')"
+      - name: The package holds its build, and no test
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const files = require('./pack.json')[0].files.map(f => f.path);
+            const need = ['dist/index.js', 'dist/index.d.ts', 'README.md', 'CHANGELOG.md', 'LICENSE'];
+            const missing = need.filter(f => !files.includes(f));
+            const tests = files.filter(f => f.includes('.test.'));
+            if (missing.length || tests.length) { console.error('missing', missing, 'tests', tests); process.exit(1); }
+            console.log('CLEAR: ' + files.length + ' files packed');
+          "
+
+  # Advisories against the repository's list (.github/advisories.txt; a missing list is an empty one).
+  advisories:
+    uses: coolms/.github/.github/workflows/npm-advisories.yml@c41493d284b08ff41158b23ce4383c46cc6a6fbb # develop 2026-12-01
+
+  # README, a LICENSE matching the manifest, and CHANGELOG.
+  basic-files:
+    uses: coolms/.github/.github/workflows/basic-files.yml@595d36957a135e7d753abe34ca1ce90a0a6f2215
