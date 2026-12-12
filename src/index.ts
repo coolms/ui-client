@@ -24,3 +24,5 @@ export type {
     SideState,
     Step,
 } from './dual-listbox/dual-listbox.js';
+export { createTabs, selectTab, setTabs, tabIds, tabKey } from './tabs/tabs.js';
+export type { Tab, TabsOrientation, TabsState } from './tabs/tabs.js';

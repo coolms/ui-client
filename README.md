@@ -4,8 +4,9 @@ The shared cores of the CoolMS UI kits, without a framework. A core holds a comp
 keyboard; the Angular kit (`@coolms/ui-angular`) and the React kit draw it. Nothing here touches the page: every
 operation is a pure function from one state to the next, so a core runs and is tested in Node.
 
-The first core is a **dual listbox**: the items available on one side, those chosen on the other, each side a list with
-its own search, its own selection and its own place for the keyboard.
+Two cores so far: a **dual listbox** (the items available on one side, those chosen on the other, each side a list
+with its own search, its own selection and its own place for the keyboard) and **tabs** (which tab is shown, which one
+the keyboard is on, and the keys between them).
 
 ## Install
 
@@ -82,6 +83,28 @@ is `null` when nothing moved.
 
 A wrapper draws each side as a `listbox` with `aria-multiselectable`, each item an `option` with `aria-selected`, and
 points `aria-activedescendant` at the side's `active` item.
+
+## Tabs
+
+```ts
+import { createTabs, selectTab, tabIds, tabKey } from '@coolms/ui-client';
+
+let tabs = createTabs([{ id: 'profile', label: 'Profile' }, { id: 'groups', label: 'Groups' }], 'profile');
+tabs = tabKey(tabs, 'ArrowRight').state;   // the keyboard on Groups; Profile still shown
+tabs = tabKey(tabs, 'Enter').state;        // Groups shown
+tabIds('user', 'groups');              // { tab: 'user-tab-groups', panel: 'user-panel-groups' }
+```
+
+| Function | |
+|---|---|
+| `createTabs(tabs, selected?, { followFocus? })` | The state: the tab given, or the first enabled one, shown. |
+| `selectTab(state, id)` | A click: the tab shown, the keyboard on it; a disabled tab is not chosen. |
+| `setTabs(state, tabs)` | New tabs: the shown tab kept while it is still there. |
+| `tabKey(state, key, orientation?)` | ArrowRight and ArrowLeft (Down and Up when vertical) round the ends, past disabled tabs; Home and End; Enter and Space show the tab. With `followFocus`, a move shows the tab too. |
+| `tabIds(prefix, id)` | The ids that tie a tab to its panel, for `aria-controls` and `aria-labelledby`. |
+
+A wrapper draws the list as a `tablist` of `tab`s (`aria-selected`, a roving `tabindex`) and each panel as a
+`tabpanel`. How tall the panels stand is the wrapper's drawing.
 
 ## License
 
