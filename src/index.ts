@@ -48,3 +48,16 @@ export { isImageFile, pastedFiles } from './paste/paste.js';
 export type { PastedData, PastedFile, PastedItem } from './paste/paste.js';
 export { changeDraft, createDrafts, draftKey, draftOf, forgetDraft, forgetDraftIfStill, keepDraft } from './drafts/drafts.js';
 export type { DraftRules, DraftsState } from './drafts/drafts.js';
+export {
+    afterMediaError,
+    createPlayback,
+    gaveUp,
+    PLAY_ERROR_WINDOW_MS,
+    PLAY_RENEW_LEAD_MS,
+    plays,
+    renewed,
+    renewIn,
+    resumeAt,
+    resumed,
+} from './playback/playback.js';
+export type { MediaErrorStep, PlaybackState, PlayPosition, PlaySource, ShownAs } from './playback/playback.js';

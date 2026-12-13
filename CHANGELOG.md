@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The playback core: whether the server's answer for a file plays (shown as video or audio, with a URL), when to ask
+  for a new URL (a minute before the one in use expires), what a media error leads to (a new URL once, giving up on an
+  error soon after one), and where playing resumes after the URL is swapped (the same time, within the duration,
+  playing again only if it was).
+
 ## 0.1.0-alpha.5 - 2026-12-13
 
 - The drafts core: each composer's unsent draft kept by a key the host builds (a conversation, or a thread in it),
