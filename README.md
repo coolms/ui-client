@@ -130,6 +130,31 @@ The wrapper measures the field (its content height with the field at one row) an
 reports as keyCode 229 as `isComposing`. It sends, and shows Send while `canSend` holds where a phone's composer hides
 it otherwise.
 
+## Playback
+
+```ts
+import { afterMediaError, createPlayback, renewed, renewIn, resumeAt, resumed } from '@coolms/ui-client';
+
+let state = createPlayback(answer);         // { shownAs, mimeType, playUrl, playUrlExpiresAt } from the server
+const wait = renewIn(state, Date.now());    // ms until a new URL is asked for, or null
+afterMediaError(state, Date.now());         // 'renew' or 'give-up'
+state = renewed(state, next, { time: media.currentTime, playing: !media.paused }, Date.now());
+resumeAt(state, media.duration);            // on loadedmetadata: { time, playing }; then resumed(state)
+```
+
+| Function | |
+|---|---|
+| `plays(answer)` | Whether the answer plays: shown as `video` or `audio`, with a URL. |
+| `createPlayback(answer)` | The state for an answer; `failed` when it does not play. |
+| `renewIn(state, now, lead?)` | How long until a new URL is asked for: `lead` (a minute, `PLAY_RENEW_LEAD_MS`) before the URL in use expires, 0 when that is past, null when there is nothing to renew. |
+| `afterMediaError(state, now, window?)` | What a media error leads to: `renew`, or `give-up` when a new URL came within `window` (ten seconds, `PLAY_ERROR_WINDOW_MS`) before it or the state has failed. |
+| `renewed(state, answer, at, now)` | A new answer arrived, asked for while the element was at `at`: it is the source from now on and playing resumes there; an answer that no longer plays fails. |
+| `gaveUp(state)` | Playing has given up (a renewal refused, a type the element cannot play): the host offers the file. |
+| `resumeAt(state, duration)` / `resumed(state)` | Where to resume once the new URL's metadata has loaded (the time within the duration, and whether to play), and that it has been. |
+
+The host asks the server for the answer, and again when `renewIn` comes due or a media error says `renew`; it sets the
+media element's source, holds the timer, and offers the file as a download once the state has failed.
+
 ## License
 
 MIT
