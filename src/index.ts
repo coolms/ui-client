@@ -61,3 +61,4 @@ export {
     resumed,
 } from './playback/playback.js';
 export type { MediaErrorStep, PlaybackState, PlayPosition, PlaySource, ShownAs } from './playback/playback.js';
+export { LINK_SHOWN_MAX, shownLink, showsOwnAddress } from './links/links.js';
