@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The paste core: the files a paste into a message carries to attach (a screenshot, a copied image or file), each once
+  and in order, read from both places browsers put them; and whether a file is an image, for its thumbnail.
+- The package entry answers `default` beside `import`, so a test runner that resolves it the CommonJS way finds the
+  build.
+
 ## 0.1.0-alpha.3 - 2026-12-13
 
 - The composer core: what a key in the field does (Enter and Ctrl/Cmd+Enter send in a chat composer, Shift or Alt
