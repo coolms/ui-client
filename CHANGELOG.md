@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.4 - 2026-12-13
 
 - The paste core: the files a paste into a message carries to attach (a screenshot, a copied image or file), each once
   and in order, read from both places browsers put them; and whether a file is an image, for its thumbnail.
