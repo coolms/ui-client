@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The quote core: the message a selection lies in (one, or none when it spans two), the fragment it quotes (the
+  selected words with their spaces collapsed, at most 500 characters, only words the message holds), and what a quote
+  shows (the fragment, marked when the original no longer holds it; the start of a whole message; or that the message
+  was deleted, read from the answer's state or the older flag).
+
 ## 0.1.0-alpha.7 - 2026-12-13
 
 - The links rule: a link in a message that shows its own address is shown short when long (its host whole, the start
