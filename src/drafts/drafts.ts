@@ -68,3 +68,13 @@ export function forgetDraftIfStill<T>(state: DraftsState<T>, key: string, isSent
 export function changeDraft<T>(state: DraftsState<T>, key: string, change: (draft: T) => T, rules: DraftRules<T>): DraftsState<T> {
     return keepDraft(state, key, change(draftOf(state, key, rules)), rules);
 }
+
+/** Forgets a composer's kept draft, whatever it holds: its conversation was left or deleted. */
+export function forgetDraft<T>(state: DraftsState<T>, key: string): DraftsState<T> {
+    if (!state.byKey.has(key)) {
+        return state;
+    }
+    const byKey = new Map(state.byKey);
+    byKey.delete(key);
+    return { byKey };
+}
