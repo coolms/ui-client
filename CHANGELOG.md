@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The drafts core: each composer's unsent draft kept by a key the host builds (a conversation, or a thread in it),
+  the empty one for a composer with none, nothing kept for an empty draft, a draft forgotten after a send only while it
+  still holds what was sent, and a file that finished uploading after its conversation was left put into its draft.
+
 ## 0.1.0-alpha.4 - 2026-12-13
 
 - The paste core: the files a paste into a message carries to attach (a screenshot, a copied image or file), each once
