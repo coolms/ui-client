@@ -44,3 +44,5 @@ export {
     typingNow,
 } from './typing/typing.js';
 export type { TypingSender, TypingState, TypingWords } from './typing/typing.js';
+export { isImageFile, pastedFiles } from './paste/paste.js';
+export type { PastedData, PastedFile, PastedItem } from './paste/paste.js';
