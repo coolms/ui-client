@@ -50,6 +50,13 @@ describe('a link shown in a message', () => {
         expect(shownLink(href, href)).toBe('example.com/\u0434\u043e\u043a');
     });
 
+    it('keeps a path escaped when it would decode to a character that is not seen or turns the text around', () => {
+        const turned = 'https://evil.example/%E2%80%AEmoc.elgoog';
+        expect(shownLink(turned, turned)).toBe('evil.example/%E2%80%AEmoc.elgoog');
+        const hidden = 'https://evil.example/a%E2%80%8Bb';
+        expect(shownLink(hidden, hidden)).toBe('evil.example/a%E2%80%8Bb');
+    });
+
     it('shows an address whole where the platform has no URL parser', () => {
         vi.stubGlobal('URL', undefined);
         try {

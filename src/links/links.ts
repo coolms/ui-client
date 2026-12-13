@@ -44,10 +44,21 @@ function readWebAddress(href: string): ReadAddress | null {
     }
 }
 
-/** A path as a person reads it: escapes of letters shown as the letters; one that cannot be read stays as it is. */
+/**
+ * Characters that are not seen, or that change how what follows them reads: controls, format characters (a
+ * right-to-left override, a zero-width space) and the line and paragraph separators. Decoded into a path, they could
+ * make it read as another address (`evil.example/%E2%80%AEmoc.elgoog` as "evil.example/google.com").
+ */
+const UNSEEN = /[\p{Cc}\p{Cf}\u2028\u2029]/u;
+
+/**
+ * A path as a person reads it: escapes of letters shown as the letters. One that cannot be read, or that would decode
+ * to an unseen character, stays escaped as it is.
+ */
 function readablePath(path: string): string {
     try {
-        return decodeURI(path);
+        const decoded = decodeURI(path);
+        return UNSEEN.test(decoded) ? path : decoded;
     } catch {
         return path;
     }
