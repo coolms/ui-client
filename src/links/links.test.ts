@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { LINK_SHOWN_MAX, shownLink, showsOwnAddress } from './links.js';
 
 describe('a link shown in a message', () => {
@@ -30,6 +30,34 @@ describe('a link shown in a message', () => {
     it('shows the host a link goes to, never a name written before an "@"', () => {
         expect(shownLink('https://bank.example@other.example/login', 'https://bank.example@other.example/login')).toBe('other.example/login');
         expect(shownLink('https://Example.COM/A', 'https://Example.COM/A')).toBe('example.com/A');
+    });
+
+    it('shows the host the browser goes to: a backslash ends the host, tabs and line breaks are dropped', () => {
+        const spoof = 'https://evil.example\\@good.example/x';
+        expect(shownLink(spoof, spoof)).toBe('evil.example/@good.example/x');
+        expect(shownLink(spoof, spoof)).not.toMatch(/^good\.example/);
+        const broken = 'https://exa\tmple.com/a\nb';
+        expect(shownLink(broken, broken)).toBe('example.com/ab');
+    });
+
+    it('shows a host in another script in its ASCII form, so a look-alike never reads as the name it imitates', () => {
+        const lookalike = 'https://\u0430pple.com/';
+        expect(shownLink(lookalike, lookalike)).toBe('xn--pple-43d.com');
+    });
+
+    it('shows a path\'s escaped letters as letters', () => {
+        const href = 'https://example.com/%D0%B4%D0%BE%D0%BA';
+        expect(shownLink(href, href)).toBe('example.com/\u0434\u043e\u043a');
+    });
+
+    it('shows an address whole where the platform has no URL parser', () => {
+        vi.stubGlobal('URL', undefined);
+        try {
+            const href = 'https://docs.example.com/guides/getting-started/installation?step=4';
+            expect(shownLink(href, href)).toBe(href);
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 
     it('takes a longer limit when given one', () => {

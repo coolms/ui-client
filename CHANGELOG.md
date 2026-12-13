@@ -3,8 +3,10 @@
 ## Unreleased
 
 - The links rule: a link in a message that shows its own address is shown short when long (its host whole, the start
-  of its path, an ellipsis, 40 characters at most); the whole address stays the target; the host shown is the one the
-  link goes to, never a name written before an "@"; a link with its own words, or a mail address, shows itself.
+  of its path, an ellipsis, 40 characters at most); the whole address stays the target. The address is read by the
+  platform's URL parser, as the browser reads it, so the host shown is the one a press goes to (after any "@", a
+  backslash ending it, tabs and line breaks dropped) and a host in another script shows in its ASCII form; where there
+  is no URL parser the address is shown whole. A link with its own words, or a mail address, shows itself.
 
 ## 0.1.0-alpha.6 - 2026-12-13
 
