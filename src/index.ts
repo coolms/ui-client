@@ -26,3 +26,19 @@ export type {
 } from './dual-listbox/dual-listbox.js';
 export { createTabs, selectTab, setTabs, tabIds, tabKey } from './tabs/tabs.js';
 export type { Tab, TabsOrientation, TabsState } from './tabs/tabs.js';
+export {
+    createSender,
+    createTyping,
+    ENGLISH_TYPING_WORDS,
+    heardTyping,
+    messageSent,
+    nextLapse,
+    sentTyping,
+    shouldSendTyping,
+    stoppedTyping,
+    TYPING_SEND_EVERY_MS,
+    TYPING_SHOWN_MS,
+    typingLine,
+    typingNow,
+} from './typing/typing.js';
+export type { TypingSender, TypingState, TypingWords } from './typing/typing.js';
