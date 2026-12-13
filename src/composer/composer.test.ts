@@ -52,8 +52,12 @@ describe('composer: how many rows the field takes', () => {
     it('counts the lines that wrap, from the measured height, and leaves the padding out', () => {
         // Two typed lines that wrap to four take four rows.
         expect(composerRows({ contentHeight: 96, lineHeight: line, padding: 16 })).toEqual({ rows: 4, scrolls: false });
-        // A part of a pixel over is rounding, not another line.
+        // Under a pixel over is rounding, not another line: the measured height is whole pixels, a line's need not be.
         expect(composerRows({ contentHeight: 40.4, lineHeight: line })).toEqual({ rows: 2, scrolls: false });
+        expect(composerRows({ contentHeight: 41, lineHeight: line })).toEqual({ rows: 2, scrolls: false });
+        expect(composerRows({ contentHeight: 21, lineHeight: 20.4 })).toEqual({ rows: 1, scrolls: false });
+        expect(composerRows({ contentHeight: 41, lineHeight: 20.4 })).toEqual({ rows: 2, scrolls: false });
+        expect(composerRows({ contentHeight: 58, lineHeight: 19.2 })).toEqual({ rows: 3, scrolls: false });
     });
 
     it('keeps to the bounds asked for, and to one row when it cannot measure', () => {

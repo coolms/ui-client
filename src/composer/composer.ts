@@ -84,7 +84,8 @@ export function composerRows({ contentHeight, lineHeight, padding = 0, min = 1, 
     const floor = Math.max(1, Math.floor(min));
     const ceiling = Math.max(floor, Math.floor(max));
     if (!(lineHeight > 0) || !Number.isFinite(contentHeight)) return { rows: floor, scrolls: false };
-    // A part of a pixel over is the browser's rounding, not another line.
-    const filled = Math.ceil((Math.max(0, contentHeight - padding) - 0.5) / lineHeight);
+    // Under a pixel over is the browser's rounding, not another line: the measured height is a whole number of pixels,
+    // and a line's height need not be.
+    const filled = Math.ceil((Math.max(0, contentHeight - padding) - 1) / lineHeight);
     return { rows: Math.min(ceiling, Math.max(floor, filled)), scrolls: filled > ceiling };
 }

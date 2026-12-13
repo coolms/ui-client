@@ -124,7 +124,7 @@ composerRows({ contentHeight: field.scrollHeight, lineHeight: 20, padding: 16 })
 |---|---|
 | `composerKey(input, enterSends?)` | What a key in the field does: `send`, `newline` or `ignore`. In a chat composer (`enterSends`, the default) Enter and Ctrl/Cmd+Enter send, Shift+Enter and Alt+Enter start a new line. In a reply box Enter starts a new line and only Ctrl/Cmd+Enter sends. A key while an input method is composing is always `ignore`. |
 | `canSend({ text, attachments?, sending?, holding? })` | Whether Send is offered: text other than spaces, or a file; never while a send is in flight or a file is uploading or failed. |
-| `composerRows({ contentHeight, lineHeight, padding?, min?, max? })` | The rows the field takes for what is written, from its measured height (wrapped lines count), between `min` (1) and `max` (5, `COMPOSER_MAX_ROWS`); `scrolls` past `max`. |
+| `composerRows({ contentHeight, lineHeight, padding?, min?, max? })` | The rows the field takes for what is written, from its measured height (wrapped lines count), between `min` (1) and `max` (5, `COMPOSER_MAX_ROWS`); `scrolls` past `max`; under a pixel over is rounding. |
 
 The wrapper measures the field (its content height with the field at one row) and passes the composing key a browser
 reports as keyCode 229 as `isComposing`. It sends, and shows Send while `canSend` holds where a phone's composer hides
