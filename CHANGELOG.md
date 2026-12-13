@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.7 - 2026-12-13
 
 - The links rule: a link in a message that shows its own address is shown short when long (its host whole, the start
   of its path, an ellipsis, 40 characters at most); the whole address stays the target. The address is read by the
