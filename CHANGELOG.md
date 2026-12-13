@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.3 - 2026-12-13
 
 - The composer core: what a key in the field does (Enter and Ctrl/Cmd+Enter send in a chat composer, Shift or Alt
   with Enter a new line, Enter a new line in a reply box, nothing while an input method composes), whether Send is
