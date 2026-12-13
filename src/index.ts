@@ -46,3 +46,5 @@ export {
 export type { TypingSender, TypingState, TypingWords } from './typing/typing.js';
 export { isImageFile, pastedFiles } from './paste/paste.js';
 export type { PastedData, PastedFile, PastedItem } from './paste/paste.js';
+export { changeDraft, createDrafts, draftKey, draftOf, forgetDraftIfStill, keepDraft } from './drafts/drafts.js';
+export type { DraftRules, DraftsState } from './drafts/drafts.js';
