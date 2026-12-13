@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.8 - 2026-12-13
 
 - The quote core: the message a selection lies in (one, or none when it spans two), the fragment it quotes (the
   selected words with their spaces collapsed, at most 500 characters, only words the message holds), and what a quote
