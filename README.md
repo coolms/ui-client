@@ -16,6 +16,9 @@ npm install @coolms/ui-client
 
 ES modules with their type declarations; no runtime dependencies.
 
+This is an alpha: npm points `latest` at it, since it is the first version, so a plain install takes it. A stable version
+will move `latest`.
+
 ## The dual listbox
 
 ```ts
