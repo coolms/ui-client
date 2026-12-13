@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.5 - 2026-12-13
 
 - The drafts core: each composer's unsent draft kept by a key the host builds (a conversation, or a thread in it),
   the empty one for a composer with none, nothing kept for an empty draft, a draft forgotten after a send only while it
