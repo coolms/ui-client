@@ -109,6 +109,27 @@ tabIds('user', 'groups');              // { tab: 'user-tab-groups', panel: 'user
 A wrapper draws the list as a `tablist` of `tab`s (`aria-selected`, a roving `tabindex`) and each panel as a
 `tabpanel`. How tall the panels stand is the wrapper's drawing.
 
+## The composer
+
+```ts
+import { canSend, composerKey, composerRows } from '@coolms/ui-client';
+
+composerKey({ key: 'Enter', shift: false, isComposing: false });   // 'send'
+composerKey({ key: 'Enter', shift: true });                        // 'newline'
+canSend({ text: '  ', attachments: 1 });                           // true
+composerRows({ contentHeight: field.scrollHeight, lineHeight: 20, padding: 16 });   // { rows: 3, scrolls: false }
+```
+
+| Function | |
+|---|---|
+| `composerKey(input, enterSends?)` | What a key in the field does: `send`, `newline` or `ignore`. In a chat composer (`enterSends`, the default) Enter and Ctrl/Cmd+Enter send, Shift+Enter and Alt+Enter start a new line. In a reply box Enter starts a new line and only Ctrl/Cmd+Enter sends. A key while an input method is composing is always `ignore`. |
+| `canSend({ text, attachments?, sending?, holding? })` | Whether Send is offered: text other than spaces, or a file; never while a send is in flight or a file is uploading or failed. |
+| `composerRows({ contentHeight, lineHeight, padding?, min?, max? })` | The rows the field takes for what is written, from its measured height (wrapped lines count), between `min` (1) and `max` (5, `COMPOSER_MAX_ROWS`); `scrolls` past `max`. |
+
+The wrapper measures the field (its content height with the field at one row) and passes the composing key a browser
+reports as keyCode 229 as `isComposing`. It sends, and shows Send while `canSend` holds where a phone's composer hides
+it otherwise.
+
 ## License
 
 MIT

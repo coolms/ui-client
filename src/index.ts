@@ -24,6 +24,8 @@ export type {
     SideState,
     Step,
 } from './dual-listbox/dual-listbox.js';
+export { canSend, COMPOSER_MAX_ROWS, composerKey, composerRows } from './composer/composer.js';
+export type { CanSendInput, ComposerKeyAction, ComposerKeyInput, ComposerRowsInput } from './composer/composer.js';
 export { createTabs, selectTab, setTabs, tabIds, tabKey } from './tabs/tabs.js';
 export type { Tab, TabsOrientation, TabsState } from './tabs/tabs.js';
 export {
