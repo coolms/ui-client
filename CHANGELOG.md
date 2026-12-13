@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.6 - 2026-12-13
 
 - The playback core: whether the server's answer for a file plays (shown as video or audio, with a URL), when to ask
   for a new URL (a minute before the one in use expires), what a media error leads to (a new URL once, giving up on an
