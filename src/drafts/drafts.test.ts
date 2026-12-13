@@ -1,4 +1,4 @@
-import { changeDraft, createDrafts, draftKey, draftOf, forgetDraftIfStill, keepDraft, type DraftRules } from './drafts.js';
+import { changeDraft, createDrafts, draftKey, draftOf, forgetDraft, forgetDraftIfStill, keepDraft, type DraftRules } from './drafts.js';
 
 interface Draft {
     readonly text: string;
@@ -50,5 +50,13 @@ describe('drafts: a file that finishes after its conversation was left', () => {
         expect(draftOf(s, 'c:a', RULES).files).toEqual(['brief.pdf']);
         s = changeDraft(s, 'c:a', (d) => ({ ...d, files: [...d.files, 'shot.png'] }), RULES);
         expect(draftOf(s, 'c:a', RULES).files).toEqual(['brief.pdf', 'shot.png']);
+    });
+});
+
+describe('drafts: a conversation left or deleted', () => {
+    it('forgets its draft, whatever it holds', () => {
+        const s = keepDraft(createDrafts<Draft>(), 'c:a', { text: 'x', files: ['f'] }, RULES);
+        expect(forgetDraft(s, 'c:a').byKey.has('c:a')).toBe(false);
+        expect(forgetDraft(s, 'c:none')).toBe(s);
     });
 });
