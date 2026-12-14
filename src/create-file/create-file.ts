@@ -29,10 +29,15 @@ export interface CreatableKind {
     readonly icon: string;
     readonly formats: ReadonlyArray<CreatableFormat>;
     readonly defaultFormat: string;
-    /** The kind's options as a server form definition, drawn by the host; null when it has none. */
+    /**
+     * The kind's options as the server form renderer draws any server form (its render definition, built for this
+     * caller: the Template toggle is left out for one without the authoring right); null when it has none.
+     */
     readonly options: unknown;
-    readonly editor: string | null;
-    readonly viewer: string | null;
+    /** The options' first values (an image's width and height), since a render definition carries no defaults. */
+    readonly optionValues?: Readonly<Record<string, unknown>>;
+    /** What opens what this kind creates; a host shows Edit only if it has that editor. */
+    readonly opensWith: { readonly editor: string | null; readonly viewer: string | null };
 }
 
 /** What the dialog holds. */
@@ -65,7 +70,7 @@ export function createFileDialog(folder: string, kinds: ReadonlyArray<CreatableK
         kind: first?.kind ?? null,
         format: first === null ? null : formatOf(first, first.defaultFormat)?.format ?? first.formats[0]?.format ?? null,
         name: '',
-        options: {},
+        options: { ...(first?.optionValues ?? {}) },
     };
 }
 
@@ -74,7 +79,7 @@ export function offersCreate(state: CreateFileState): boolean {
     return state.kinds.length > 0;
 }
 
-/** The kind chosen, in its default format; its options start over, since another kind has another form. */
+/** The kind chosen, in its default format; its options start over from its own first values (another form). */
 export function chooseKind(state: CreateFileState, kind: string): CreateFileState {
     const found = state.kinds.find(k => k.kind === kind);
     if (found === undefined) return state;
@@ -82,7 +87,7 @@ export function chooseKind(state: CreateFileState, kind: string): CreateFileStat
         ...state,
         kind: found.kind,
         format: formatOf(found, found.defaultFormat)?.format ?? found.formats[0]?.format ?? null,
-        options: {},
+        options: { ...(found.optionValues ?? {}) },
     };
 }
 
@@ -119,15 +124,20 @@ export function shownExtension(state: CreateFileState): string | null {
 /** The most characters a name holds, without its extension. */
 export const NAME_MAX = 200;
 
-/** Which rule a name breaks; each host words it from its own catalogue. */
-export type NameProblem = 'slash' | 'dots' | 'leading-dot' | 'too-long';
+/**
+ * Which rule a name breaks, as the server refuses names; each host words it from its own catalogue. A forbidden
+ * character is one of / \\ : * ? " < > |.
+ */
+export type NameProblem = 'forbidden-character' | 'control-character' | 'dots' | 'leading-dot' | 'too-long';
 
 /** Which rule the name breaks; null while it can be used (or is still empty). */
 export function nameProblem(state: CreateFileState): NameProblem | null {
     const name = state.name.trim();
     if (name === '') return null;
-    if (/[/\\]/.test(name)) return 'slash';
-    if (name === '.' || name === '..') return 'dots';
+    if (/[/\\:*?"<>|]/.test(name)) return 'forbidden-character';
+    // eslint-disable-next-line no-control-regex
+    if (/[\u0000-\u001f\u007f]/.test(name)) return 'control-character';
+    if (name === '.' || name.includes('..')) return 'dots';
     if (name.startsWith('.')) return 'leading-dot';
     if (name.length > NAME_MAX) return 'too-long';
     return null;

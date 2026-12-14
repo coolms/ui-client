@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The create-file core follows the registry as served: a kind names what opens it (opensWith: editor, viewer) and its
+  options' first values (optionValues, an image's width and height), which the dialog starts from on opening and on
+  every kind chosen; the options form is the server form renderer's render definition. Which rule a name breaks
+  follows the server's refusals: a forbidden character (/ \\ : * ? " < > |), a control character, two dots, a leading
+  dot, too long. The reason 'slash' is now 'forbidden-character'.
+
 ## 0.1.0-alpha.9 - 2026-12-14
 
 - The create-file core: the kinds the server offers for a folder (its creatable-kinds answer; none means the folder

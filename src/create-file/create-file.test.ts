@@ -24,8 +24,7 @@ const DOCUMENT: CreatableKind = {
     ],
     defaultFormat: 'docx',
     options: { fields: [{ name: 'template', type: 'checkbox' }] },
-    editor: 'document',
-    viewer: null,
+    opensWith: { editor: 'document', viewer: 'docx' },
 };
 const IMAGE: CreatableKind = {
     kind: 'image',
@@ -33,9 +32,9 @@ const IMAGE: CreatableKind = {
     icon: 'file-image',
     formats: [{ format: 'png', label: 'PNG', extension: 'png' }, { format: 'jpeg', label: 'JPEG', extension: 'jpg' }],
     defaultFormat: 'png',
-    options: { fields: [{ name: 'width', type: 'number' }] },
-    editor: 'image',
-    viewer: null,
+    options: { items: [{ alias: 'width' }, { alias: 'height' }] },
+    optionValues: { width: 1200, height: 800 },
+    opensWith: { editor: 'image', viewer: 'image' },
 };
 
 describe('creating a file in a folder', () => {
@@ -59,10 +58,11 @@ describe('creating a file in a folder', () => {
         expect(chooseFormat(s, 'pdf').format).toBe('odt');
     });
 
-    it('another kind starts in its own default format with its options cleared', () => {
+    it('another kind starts in its own default format, its options at its own first values', () => {
         const s = chooseKind(setOptions(createFileDialog('/f', [DOCUMENT, IMAGE]), { template: true }), 'image');
         expect([s.kind, s.format, shownExtension(s)]).toEqual(['image', 'png', 'png']);
-        expect(s.options).toEqual({});
+        expect(s.options).toEqual({ width: 1200, height: 800 });
+        expect(createFileDialog('/media', [IMAGE]).options).toEqual({ width: 1200, height: 800 });
         expect(chooseKind(s, 'video')).toBe(s);
     });
 
@@ -80,7 +80,10 @@ describe('creating a file in a folder', () => {
     it('a name says which rule it breaks (the host words it), and Create waits for a usable name', () => {
         let s = createFileDialog('/f', [DOCUMENT]);
         expect(createReady(s)).toBe(false);
-        expect(nameProblem(typeName(s, 'a/b'))).toBe('slash');
+        expect(nameProblem(typeName(s, 'a/b'))).toBe('forbidden-character');
+        for (const c of ['\\', ':', '*', '?', '"', '<', '>', '|']) expect(nameProblem(typeName(s, `a${c}b`))).toBe('forbidden-character');
+        expect(nameProblem(typeName(s, 'a\u0007b'))).toBe('control-character');
+        expect(nameProblem(typeName(s, 'a..b'))).toBe('dots');
         expect(nameProblem(typeName(s, '..'))).toBe('dots');
         expect(nameProblem(typeName(s, 'x'.repeat(NAME_MAX + 1)))).toBe('too-long');
         expect(nameProblem(typeName(s, 'x'.repeat(NAME_MAX)))).toBeNull();
