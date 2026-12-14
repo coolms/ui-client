@@ -64,3 +64,16 @@ export type { MediaErrorStep, PlaybackState, PlayPosition, PlaySource, ShownAs }
 export { LINK_SHOWN_MAX, shownLink, showsOwnAddress } from './links/links.js';
 export { QUOTE_TEXT_MAX, quotedFragment, quoteNormalized, quoteView, selectionMessage } from './quote/quote.js';
 export type { QuoteAnswer, QuoteView } from './quote/quote.js';
+export {
+    chooseFormat,
+    chooseKind,
+    createFileDialog,
+    createReady,
+    createRequest,
+    nameProblem,
+    offersCreate,
+    setOptions,
+    shownExtension,
+    typeName,
+} from './create-file/create-file.js';
+export type { CreatableFormat, CreatableKind, CreateFileRequest, CreateFileState, ExtensionWhen } from './create-file/create-file.js';
