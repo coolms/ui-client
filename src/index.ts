@@ -125,6 +125,7 @@ export {
     guardsLeaving,
     NO_EDITOR,
     NO_FILE,
+    NOT_SAVED,
     NOTHING_CHANGED,
     openEditor,
     parseEditorAddress,

@@ -129,6 +129,10 @@ export interface EditorShellState {
     readonly problem: SaveProblem | null;
     /** A save that closes once it succeeds (Save and close, or Save from the close question). */
     readonly closeAfterSave: boolean;
+    /** A save that ends in reading mode once it succeeds (Save from the question asked when leaving editing). */
+    readonly viewAfterSave: boolean;
+    /** Whether a save has succeeded since the file opened: the closed message's `saved`. */
+    readonly savedHere: boolean;
 }
 
 /** What went wrong with a save. */
@@ -147,6 +151,7 @@ export const SWITCH_TO_EDIT = 'Switch to editing to save.';
 export const SAVING = 'Saving...';
 export const CONFLICT = 'Someone saved this file after you opened it.';
 export const DELETED = 'This file was deleted after you opened it.';
+export const NOT_SAVED = 'The file was not saved. Try again.';
 
 /**
  * How the file opens: write held and an editor declared, editing; read held, reading with the declared editor (or
@@ -161,6 +166,8 @@ export function openEditor(facts: EditorFacts): EditorShellState {
         saving: false,
         problem: null,
         closeAfterSave: false,
+        viewAfterSave: false,
+        savedHere: false,
     };
     const { editor, viewer } = facts.opensWith;
     if (!facts.rights.read) {
@@ -185,7 +192,9 @@ export type ShellAnswer =
     /** Ask Save / Discard / Cancel: there are unsaved changes. */
     | { readonly kind: 'ask' }
     /** Close: go to the return target (or tell the frame's parent). `saved`: whether anything was saved here. */
-    | { readonly kind: 'close' }
+    | { readonly kind: 'close'; readonly saved: boolean }
+    /** Redraw the editor at the version opened (or last saved): the unsaved changes were discarded. */
+    | { readonly kind: 'revert' }
     /** The command cannot run now; show the reason. */
     | { readonly kind: 'refused'; readonly reason: string };
 
@@ -213,7 +222,7 @@ export function save(state: EditorShellState): [EditorShellState, ShellAnswer] {
 
 /** Save and close: a save that closes once it succeeds; with nothing to save, the close itself. */
 export function saveAndClose(state: EditorShellState): [EditorShellState, ShellAnswer] {
-    if (state.mode === 'edit' && !state.dirty && !state.saving) return [state, { kind: 'close' }];
+    if (state.mode === 'edit' && !state.dirty && !state.saving) return [state, { kind: 'close', saved: state.savedHere }];
     const [next, answer] = save(state);
     return answer.kind === 'save' ? [{ ...next, closeAfterSave: true }, answer] : [next, answer];
 }
@@ -225,10 +234,23 @@ export function saveAs(state: EditorShellState): [EditorShellState, ShellAnswer]
     return [state, { kind: 'save-as', name: state.name }];
 }
 
-/** The host's save succeeded: clean, at the server's new version; closes when the save was meant to. */
+/**
+ * The host's save succeeded: clean, at the server's new version; closes when the save was meant to, or ends in
+ * reading mode when it was asked for on leaving editing.
+ */
 export function saved(state: EditorShellState, version: string): [EditorShellState, ShellAnswer] {
-    const next = { ...state, version, dirty: false, saving: false, problem: null, closeAfterSave: false };
-    return [next, state.closeAfterSave ? { kind: 'close' } : NONE];
+    const next: EditorShellState = {
+        ...state,
+        version,
+        dirty: false,
+        saving: false,
+        problem: null,
+        closeAfterSave: false,
+        viewAfterSave: false,
+        savedHere: true,
+        mode: state.viewAfterSave ? 'view' : state.mode,
+    };
+    return [next, state.closeAfterSave ? { kind: 'close', saved: true } : NONE];
 }
 
 /**
@@ -240,13 +262,13 @@ export function saveFailed(state: EditorShellState, status: number, sentence: st
         ? { kind: 'conflict', sentence: CONFLICT }
         : status === 404
             ? { kind: 'deleted', sentence: DELETED }
-            : { kind: 'failed', sentence: sentence?.trim() ? sentence.trim() : 'The file was not saved. Try again.' };
-    return { ...state, saving: false, closeAfterSave: false, problem };
+            : { kind: 'failed', sentence: sentence?.trim() ? sentence.trim() : NOT_SAVED };
+    return { ...state, saving: false, closeAfterSave: false, viewAfterSave: false, problem };
 }
 
 /** The file reloaded at the server's version (after a conflict, the person having agreed to drop their changes). */
 export function reloaded(state: EditorShellState, version: string): EditorShellState {
-    return { ...state, version, dirty: false, saving: false, problem: null, closeAfterSave: false };
+    return { ...state, version, dirty: false, saving: false, problem: null, closeAfterSave: false, viewAfterSave: false };
 }
 
 /**
@@ -265,21 +287,25 @@ export function switchMode(state: EditorShellState, mode: EditorMode): [EditorSh
 /** Close pressed (the bar's cross, Esc, or the host's own close): clean, it closes; with unsaved changes, it asks. */
 export function close(state: EditorShellState): [EditorShellState, ShellAnswer] {
     if (state.saving) return [state, { kind: 'refused', reason: SAVING }];
-    return state.dirty ? [state, { kind: 'ask' }] : [state, { kind: 'close' }];
+    return state.dirty ? [state, { kind: 'ask' }] : [state, { kind: 'close', saved: state.savedHere }];
 }
 
 /** The answer to the close question: Save (then close), Discard (close, the changes dropped), or Cancel (stay). */
 export function resolveClose(state: EditorShellState, choice: 'save' | 'discard' | 'cancel'): [EditorShellState, ShellAnswer] {
     if (choice === 'cancel') return [state, NONE];
-    if (choice === 'discard') return [{ ...state, dirty: false }, { kind: 'close' }];
+    if (choice === 'discard') return [{ ...state, dirty: false }, { kind: 'close', saved: state.savedHere }];
     return saveAndClose(state);
 }
 
-/** The answer to the question asked when leaving editing: Save (stay editing until saved), Discard, or Cancel. */
+/**
+ * The answer to the question asked when leaving editing: Save (reading mode once saved), Discard (reading mode, the
+ * editor redrawn at the version it holds), or Cancel (stay editing).
+ */
 export function resolveLeave(state: EditorShellState, choice: 'save' | 'discard' | 'cancel'): [EditorShellState, ShellAnswer] {
     if (choice === 'cancel') return [state, NONE];
-    if (choice === 'discard') return [{ ...state, dirty: false, mode: 'view' }, NONE];
-    return save(state);
+    if (choice === 'discard') return [{ ...state, dirty: false, mode: 'view' }, { kind: 'revert' }];
+    const [next, answer] = save(state);
+    return answer.kind === 'save' ? [{ ...next, viewAfterSave: true }, answer] : [next, answer];
 }
 
 /** Whether the browser's own leave guard is set: while there are unsaved changes or a save is running. */

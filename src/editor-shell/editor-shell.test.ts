@@ -10,6 +10,7 @@ import {
     guardsLeaving,
     NO_EDITOR,
     NO_FILE,
+    NOT_SAVED,
     NOTHING_CHANGED,
     openEditor,
     parseEditorAddress,
@@ -138,8 +139,8 @@ describe('saving', () => {
     it('Save and close closes once saved; with nothing to save it is the close itself', () => {
         const [running, answer] = saveAndClose(changed(openEditor(FACTS)));
         expect(answer.kind).toBe('save');
-        expect(saved(running, 'v2')[1]).toEqual({ kind: 'close' });
-        expect(saveAndClose(openEditor(FACTS))[1]).toEqual({ kind: 'close' });
+        expect(saved(running, 'v2')[1]).toEqual({ kind: 'close', saved: true });
+        expect(saveAndClose(openEditor(FACTS))[1]).toEqual({ kind: 'close', saved: false });
     });
 
     it('412 is a conflict, never an overwrite; 404 is a deletion; the changes stay and no close follows', () => {
@@ -148,6 +149,7 @@ describe('saving', () => {
         expect(conflict).toMatchObject({ dirty: true, saving: false, closeAfterSave: false, problem: { kind: 'conflict', sentence: CONFLICT } });
         expect(saveFailed(running, 404, null).problem).toEqual({ kind: 'deleted', sentence: DELETED });
         expect(saveFailed(running, 500, 'Disk full.').problem).toEqual({ kind: 'failed', sentence: 'Disk full.' });
+        expect(saveFailed(running, 500, null).problem).toEqual({ kind: 'failed', sentence: NOT_SAVED });
         expect(reloaded(conflict, 'v3')).toMatchObject({ version: 'v3', dirty: false, problem: null });
     });
 
@@ -163,25 +165,47 @@ describe('mode and closing', () => {
         expect(switchMode(ro, 'edit')).toEqual([ro, { kind: 'refused', reason: READ_ONLY }]);
         const dirty = changed(openEditor(FACTS));
         expect(switchMode(dirty, 'view')[1]).toEqual({ kind: 'ask' });
-        expect(resolveLeave(dirty, 'discard')[0]).toMatchObject({ mode: 'view', dirty: false });
         expect(resolveLeave(dirty, 'cancel')[0]).toBe(dirty);
-        expect(resolveLeave(dirty, 'save')[1]).toEqual({ kind: 'save', version: 'v1' });
         const [viewing] = switchMode(openEditor(FACTS), 'view');
         expect(switchMode(viewing, 'edit')[0].mode).toBe('edit');
     });
 
     it('Close: clean closes, unsaved asks Save / Discard / Cancel, and a running save holds it', () => {
         const clean = openEditor(FACTS);
-        expect(close(clean)[1]).toEqual({ kind: 'close' });
+        expect(close(clean)[1]).toEqual({ kind: 'close', saved: false });
         const dirty = changed(clean);
         expect(close(dirty)[1]).toEqual({ kind: 'ask' });
-        expect(resolveClose(dirty, 'discard')[1]).toEqual({ kind: 'close' });
+        expect(resolveClose(dirty, 'discard')[1]).toEqual({ kind: 'close', saved: false });
         expect(resolveClose(dirty, 'cancel')[1]).toEqual({ kind: 'none' });
         const [running, answer] = resolveClose(dirty, 'save');
         expect(answer.kind).toBe('save');
         expect(close(running)[1]).toEqual({ kind: 'refused', reason: SAVING });
         expect(guardsLeaving(dirty)).toBe(true);
         expect(guardsLeaving(clean)).toBe(false);
+    });
+
+    it('Save chosen on leaving editing ends in reading mode once saved; a failed save stays editing', () => {
+        const dirty = changed(openEditor(FACTS));
+        const [running, answer] = resolveLeave(dirty, 'save');
+        expect(answer).toEqual({ kind: 'save', version: 'v1' });
+        expect(saved(running, 'v2')[0]).toMatchObject({ mode: 'view', dirty: false, version: 'v2' });
+        const failed = saveFailed(running, 500, null);
+        expect(failed).toMatchObject({ mode: 'edit', dirty: true, viewAfterSave: false });
+        expect(saved(save(failed)[0], 'v2')[0].mode).toBe('edit');
+    });
+
+    it('Discard chosen on leaving editing asks the host to redraw the version held, in reading mode', () => {
+        const [after, answer] = resolveLeave(changed(openEditor(FACTS)), 'discard');
+        expect(answer).toEqual({ kind: 'revert' });
+        expect(after).toMatchObject({ mode: 'view', dirty: false });
+    });
+
+    it('the close says whether a save succeeded here since the file opened', () => {
+        const [running] = save(changed(openEditor(FACTS)));
+        const [afterSave] = saved(running, 'v2');
+        expect(close(afterSave)[1]).toEqual({ kind: 'close', saved: true });
+        expect(resolveClose(changed(afterSave), 'discard')[1]).toEqual({ kind: 'close', saved: true });
+        expect(close(saveFailed(running, 412, null))[1]).toEqual({ kind: 'ask' });
     });
 
     it('reading mode never becomes unsaved', () => {
