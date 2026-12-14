@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.15 - 2026-12-14
 
 - **The period** (`period`): one field for when something happens, a first and last day with times beside them when
   it is not all day. Its value is the wall-clock `{ start, end, allDay }` forms keep, unchanged going in and out. Its
