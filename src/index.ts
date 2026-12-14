@@ -186,3 +186,21 @@ export type {
     SaveProblem,
     ShellAnswer,
 } from './editor-shell/editor-shell.js';
+export {
+    END_BEFORE_START,
+    NOT_A_DATE,
+    NOT_A_TIME,
+    formatDate,
+    formatTime,
+    openPicker,
+    parseDate,
+    parseTime,
+    periodLabel,
+    periodParts,
+    periodText,
+    pickerMonth,
+    pickerReduce,
+    pickerResult,
+    todayIn,
+} from './period/period.js';
+export type { PeriodProfile, PeriodValue, PickerDay, PickerEvent, PickerState } from './period/period.js';

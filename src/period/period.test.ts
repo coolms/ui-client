@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import {
+    END_BEFORE_START,
+    formatDate,
+    formatTime,
+    openPicker,
+    parseDate,
+    parseTime,
+    periodLabel,
+    periodText,
+    pickerMonth,
+    pickerReduce,
+    pickerResult,
+    todayIn,
+    type PeriodProfile,
+    type PeriodValue,
+} from './period.js';
+
+const NAMED: PeriodProfile = { dateFormat: 'd MMM yyyy', timeFormat: '24h', timeZone: 'Europe/Berlin' };
+const NUMERIC: PeriodProfile = { dateFormat: 'yyyy-MM-dd', timeFormat: '24h', timeZone: 'Europe/Berlin' };
+
+describe("the period in the profile's formats", () => {
+    it('keeps the formats it was lifted with', () => {
+        expect(formatDate('2026-11-09', 'dd.MM.yyyy')).toBe('09.11.2026');
+        expect(formatDate('2026-11-09', 'yyyy-MM-dd')).toBe('2026-11-09');
+        expect(formatDate('2026-11-09', 'd MMM yyyy')).toBe('9 Nov 2026');
+        expect(parseDate('9 Nov 2026', 'd MMM yyyy')).toBe('2026-11-09');
+        expect(parseDate('31.02.2026', 'dd.MM.yyyy')).toBeNull();
+        expect(formatTime('13:05', '12h')).toBe('1:05 PM');
+        expect(parseTime('1:05 pm')).toBe('13:05');
+        expect(parseTime('25:00')).toBeNull();
+    });
+
+    it("a profile of yyyy-MM-dd never shows the device's 09.11.2026", () => {
+        const value: PeriodValue = { start: '2026-11-09', end: '2026-11-09', allDay: true };
+        expect(periodText(value, NUMERIC)).toBe('2026-11-09');
+        expect(periodText(value, NUMERIC)).not.toContain('09.11.2026');
+    });
+});
+
+describe("the period field's text", () => {
+    const allDay = (start: string, end: string): PeriodValue => ({ start, end, allDay: true });
+    const timed = (start: string, end: string): PeriodValue => ({ start, end, allDay: false });
+
+    it('reads compactly with a named-month profile', () => {
+        expect(periodText(allDay('2026-11-09', '2026-11-11'), NAMED)).toBe('9-11 Nov 2026');
+        expect(periodText(timed('2026-11-09T10:00:00', '2026-11-09T11:00:00'), NAMED)).toBe('9 Nov, 10:00-11:00');
+        expect(periodText(allDay('2026-11-09', '2026-11-09'), NAMED)).toBe('9 Nov 2026');
+    });
+
+    it('names both dates and times when it spans days, and both years when they differ', () => {
+        expect(periodText(timed('2026-11-09T10:00:00', '2026-11-11T11:00:00'), NAMED)).toBe('9 Nov, 10:00 → 11 Nov, 11:00');
+        expect(periodText(allDay('2026-11-30', '2026-12-02'), NAMED)).toBe('30 Nov → 2 Dec 2026');
+        expect(periodText(allDay('2026-12-30', '2027-01-02'), NAMED)).toBe('30 Dec 2026 → 2 Jan 2027');
+    });
+
+    it('follows 12 hour time, and a numeric format at each end', () => {
+        expect(periodText(timed('2026-11-09T10:00:00', '2026-11-09T13:30:00'), { ...NAMED, timeFormat: '12h' }))
+            .toBe('9 Nov, 10:00 AM-1:30 PM');
+        expect(periodText(allDay('2026-11-09', '2026-11-11'), NUMERIC)).toBe('2026-11-09 → 2026-11-11');
+    });
+
+    it('has a spoken label apart from its text, with no arrow or bare dash', () => {
+        expect(periodLabel(allDay('2026-11-09', '2026-11-11'), NAMED)).toBe('9 to 11 Nov 2026');
+        expect(periodLabel(timed('2026-11-09T10:00:00', '2026-11-11T11:00:00'), NAMED)).toBe('9 Nov, 10:00 to 11 Nov, 11:00');
+        expect(periodLabel({ start: '', end: '', allDay: true }, NAMED)).toBe('No period chosen');
+    });
+});
+
+describe('the period picker', () => {
+    const open = (): ReturnType<typeof openPicker> =>
+        openPicker({ start: '2026-11-09T10:00:00', end: '2026-11-09T11:00:00', allDay: false });
+
+    it('chooses the first and last day on one calendar; an earlier second day swaps them', () => {
+        let s = pickerReduce(open(), { type: 'day', date: '2026-11-12' });
+        expect(s.choosingEnd).toBe(true);
+        s = pickerReduce(s, { type: 'day', date: '2026-11-15' });
+        expect([s.start, s.end, s.choosingEnd]).toEqual(['2026-11-12', '2026-11-15', false]);
+        s = pickerReduce(pickerReduce(s, { type: 'day', date: '2026-11-20' }), { type: 'day', date: '2026-11-18' });
+        expect([s.start, s.end]).toEqual(['2026-11-18', '2026-11-20']);
+    });
+
+    it('gives the value back unchanged when nothing was changed', () => {
+        const value: PeriodValue = { start: '2026-11-09T10:00:00', end: '2026-11-09T11:00:00', allDay: false };
+        expect(pickerResult(openPicker(value))).toEqual({ kind: 'value', value });
+        const day: PeriodValue = { start: '2026-11-09', end: '2026-11-11', allDay: true };
+        expect(pickerResult(openPicker(day))).toEqual({ kind: 'value', value: day });
+    });
+
+    it('refuses a time that is not one, and an end before its start, with sentences', () => {
+        const bad = pickerReduce(open(), { type: 'time', side: 'end', raw: '25:00' });
+        expect(pickerResult(bad)).toEqual({ kind: 'refused', reason: 'This is not a time: 25:00' });
+        const early = pickerReduce(open(), { type: 'time', side: 'end', raw: '09:00' });
+        expect(pickerResult(early)).toEqual({ kind: 'refused', reason: END_BEFORE_START });
+        expect(pickerResult(pickerReduce(early, { type: 'time', side: 'end', raw: '12:00' })).kind).toBe('value');
+    });
+
+    it("draws the month from Monday with each day's place, the hovered day while the last is chosen", () => {
+        let s = pickerReduce(open(), { type: 'day', date: '2026-11-10' });
+        s = pickerReduce(s, { type: 'hover', date: '2026-11-12' });
+        const days = pickerMonth(s, '2026-11-11').flat();
+        expect(days[0]!.date).toBe('2026-10-26');
+        const role = (date: string): string | null => days.find(d => d.date === date)!.role;
+        expect([role('2026-11-10'), role('2026-11-11'), role('2026-11-12'), role('2026-11-13')]).toEqual(['start', 'inside', 'end', null]);
+        expect(days.find(d => d.date === '2026-11-11')!.today).toBe(true);
+        expect(days.find(d => d.date === '2026-10-31')!.inMonth).toBe(false);
+    });
+
+    it('moves between months', () => {
+        expect(pickerReduce(open(), { type: 'month', delta: 2 }).month).toBe('2027-01');
+        expect(pickerReduce(open(), { type: 'month', delta: -11 }).month).toBe('2025-12');
+    });
+
+    it("knows today in the person's zone, from the instant it is given", () => {
+        const instant = new Date('2026-11-09T23:30:00Z');
+        expect(todayIn('Europe/Berlin', instant)).toBe('2026-11-10');
+        expect(todayIn('America/New_York', instant)).toBe('2026-11-09');
+    });
+});
