@@ -113,3 +113,4 @@ export {
   type SessionOptions,
   type SessionState,
 } from './session/session.js';
+export { SESSION_REFRESH_LOCK, SESSION_STORAGE_KEYS } from './session/names.js';
