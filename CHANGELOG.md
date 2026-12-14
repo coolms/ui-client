@@ -10,6 +10,7 @@
   it draws (each day's place, today in the person's zone from the instant given), and refusals as sentences (an end
   before its start, a time that is not one). The profile date and time formats it reads are the ones the admin's
   range picker used, lifted here so every drawing shares them.
+  A month moved in the picker moves the keyboard's day with it.
 
 ## 0.1.0-alpha.14 - 2026-12-14
 
