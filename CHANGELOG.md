@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The split button core: one primary action, always one press and never in the menu (refused, it answers its reason
+  instead, still one press to read it), and an arrow opening the further actions; no further actions, no arrow. The
+  menu opens on its first enabled item (ArrowUp on the arrow: its last), the arrows, Home and End move over enabled
+  items only, wrapping, type-ahead moves to the next enabled match, Enter or Space chooses; Escape and a press
+  outside close with focus back to the arrow, choosing returns it to the primary, Tab lets it move on. The host draws
+  it (button, aria-haspopup="menu", menu, menuitem), words the reasons and places the menu.
+
 ## 0.1.0-alpha.10 - 2026-12-14
 
 - The create-file core follows the registry as served: a kind names what opens it (opensWith: editor, viewer) and its

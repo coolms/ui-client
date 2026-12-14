@@ -78,3 +78,17 @@ export {
     typeName,
 } from './create-file/create-file.js';
 export type { CreatableFormat, CreatableKind, CreateFileRequest, CreateFileState, ExtensionWhen, NameProblem } from './create-file/create-file.js';
+export {
+    chooseItem,
+    clearTyped,
+    close as closeSplitButton,
+    createSplitButton,
+    focusMoved,
+    hasMenu,
+    itemEnabled,
+    pressKey,
+    pressPrimary,
+    toggleMenu,
+    typeAhead,
+} from './split-button/split-button.js';
+export type { SplitButtonAnswer, SplitButtonItem, SplitButtonKey, SplitButtonState } from './split-button/split-button.js';
