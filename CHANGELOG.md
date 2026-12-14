@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- The editor shell core: what every editor page shares around its editor. The page address (a file by its path,
+  the framed drawing, and where Close goes, accepted only as a same-origin path under the base once resolved, never the
+  editors page itself), how a file opens from its rights and its kind's opening (write and an editor: editing; read:
+  reading, said on the bar; neither: refused with one sentence), the mode switched in place, Save, Save and close and
+  Save as (the version opened sent with every save; a file saved meanwhile is a conflict, never an overwrite; one
+  deleted meanwhile says so), Close with Save, Discard or Cancel when there are unsaved changes, and which frame
+  messages a host acts on.
+
 ## 0.1.0-alpha.11 - 2026-12-14
 
 - The session core, moved from Workspace's session package: one sign-in's tokens kept, refreshed once at a time
