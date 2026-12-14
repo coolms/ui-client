@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The session core, moved from Workspace's session package: one sign-in's tokens kept, refreshed once at a time
+  (across tabs by the host's lock), a refusal ending the session, the server's time read for lifetimes, and a registry
+  of sessions by server. The host gives the ports (the store, the clock, the transports); the package names no
+  platform. Workspace's packages and Site's editors page take it from here.
+- The sign-in's browser names: SESSION_STORAGE_KEYS (the token pair, the refresh token) and SESSION_REFRESH_LOCK, exactly
+  as Workspace has kept them, for every page on its origin that shares the sign-in; a spec holds them.
+
 ## 0.1.0-alpha.10 - 2026-12-14
 
 - The create-file core follows the registry as served: a kind names what opens it (opensWith: editor, viewer) and its
