@@ -6,14 +6,15 @@
  *
  * Accessible drawing, the same in every host: the primary is a plain button; the arrow is a button with
  * aria-haspopup="menu" and aria-expanded; the menu has role="menu" and each item role="menuitem", with
- * aria-disabled on a disabled one and aria-activedescendant (or focus) on the active one.
+ * aria-disabled on a disabled one (still focusable, its reason as the hover and the described-by text, so a keyboard
+ * reaches it) and aria-activedescendant (or focus) on the active one.
  */
 
 /** One further action in the menu. */
 export interface SplitButtonItem {
     readonly id: string;
     readonly label: string;
-    /** Why it cannot be run now, the host's words; set, the item is drawn disabled and cannot be chosen. */
+    /** Why it cannot be run now, the host's words; set, the item is drawn disabled and choosing it answers this reason. */
     readonly disabledReason?: string | null;
 }
 
@@ -22,7 +23,7 @@ export interface SplitButtonState {
     readonly primary: string;
     readonly items: ReadonlyArray<SplitButtonItem>;
     readonly open: boolean;
-    /** The active item's index while the menu is open; null when none is (every item disabled). */
+    /** The active item's index while the menu is open, enabled or not; null while closed. */
     readonly active: number | null;
     /** Letters typed in quick succession, for type-ahead. */
     readonly typed: string;
@@ -85,10 +86,10 @@ export function pressPrimary(state: SplitButtonState): [SplitButtonState, SplitB
         : [closed, { kind: 'refused', reason: state.primaryReason }];
 }
 
-/** The arrow pressed: the menu opens on its first enabled item, or closes when open. */
+/** The arrow pressed: the menu opens on its first item, enabled or not, or closes when open. */
 export function toggleMenu(state: SplitButtonState): SplitButtonState {
     if (state.open) return close(state, 'arrow');
-    return hasMenu(state) ? { ...state, open: true, active: firstEnabled(state.items), typed: '', focus: null } : state;
+    return hasMenu(state) ? { ...state, open: true, active: 0, typed: '', focus: null } : state;
 }
 
 /** The menu closed: by default as a press outside closes it, focus back to the arrow. */
@@ -101,30 +102,37 @@ export function focusMoved(state: SplitButtonState): SplitButtonState {
     return { ...state, focus: null };
 }
 
-/** An item pressed: chosen when enabled (the menu closes); a disabled one changes nothing. */
+/**
+ * An item pressed: chosen when enabled (the menu closes); a disabled one answers its reason, for the host to show,
+ * and the menu stays open on it, as a refused primary does.
+ */
 export function chooseItem(state: SplitButtonState, id: string): [SplitButtonState, SplitButtonAnswer] {
-    const item = state.items.find(i => i.id === id);
-    if (item === undefined || !itemEnabled(item)) return [state, NONE];
+    const index = state.items.findIndex(i => i.id === id);
+    const item = state.items[index];
+    if (item === undefined) return [state, NONE];
+    if (!itemEnabled(item)) {
+        return [{ ...state, active: state.open ? index : state.active }, { kind: 'refused', reason: item.disabledReason ?? '' }];
+    }
     return [close(state, 'primary'), { kind: 'item', id }];
 }
 
 /**
  * A key, on the arrow or in the open menu. Closed, ArrowDown, ArrowUp, Enter and Space on the arrow open the menu
- * (ArrowUp on its last enabled item). Open, the arrows and Home/End move the active item over enabled ones only,
- * wrapping; Enter and Space choose it; Escape and Tab close.
+ * (ArrowUp on its last item). Open, the arrows and Home/End move the active item over every item, disabled ones
+ * included so their reasons can be reached, wrapping; Enter and Space choose it; Escape and Tab close.
  */
 export function pressKey(state: SplitButtonState, key: SplitButtonKey): [SplitButtonState, SplitButtonAnswer] {
     if (!state.open) {
         if (!hasMenu(state)) return [state, NONE];
         if (key === 'ArrowDown' || key === 'Enter' || key === ' ') return [{ ...toggleMenu(state) }, NONE];
-        if (key === 'ArrowUp') return [{ ...state, open: true, active: lastEnabled(state.items), typed: '', focus: null }, NONE];
+        if (key === 'ArrowUp') return [{ ...state, open: true, active: state.items.length - 1, typed: '', focus: null }, NONE];
         return [state, NONE];
     }
     switch (key) {
         case 'ArrowDown': return [{ ...state, active: step(state, 1), typed: '' }, NONE];
         case 'ArrowUp': return [{ ...state, active: step(state, -1), typed: '' }, NONE];
-        case 'Home': return [{ ...state, active: firstEnabled(state.items), typed: '' }, NONE];
-        case 'End': return [{ ...state, active: lastEnabled(state.items), typed: '' }, NONE];
+        case 'Home': return [{ ...state, active: 0, typed: '' }, NONE];
+        case 'End': return [{ ...state, active: state.items.length - 1, typed: '' }, NONE];
         case 'Enter':
         case ' ': {
             const item = state.active === null ? undefined : state.items[state.active];
@@ -136,8 +144,8 @@ export function pressKey(state: SplitButtonState, key: SplitButtonKey): [SplitBu
 }
 
 /**
- * A printable letter typed in the open menu: the active item moves to the next enabled one whose label starts with
- * the letters typed so far; the host clears them after a pause with {@link clearTyped}.
+ * A printable letter typed in the open menu: the active item moves to the next one, enabled or not, whose label
+ * starts with the letters typed so far; the host clears them after a pause with {@link clearTyped}.
  */
 export function typeAhead(state: SplitButtonState, letter: string): SplitButtonState {
     if (!state.open || letter.length !== 1) return state;
@@ -149,7 +157,7 @@ export function typeAhead(state: SplitButtonState, letter: string): SplitButtonS
     for (let k = 0; k < n; k++) {
         const i = (start + k) % n;
         const item = state.items[i];
-        if (item !== undefined && itemEnabled(item) && item.label.toLowerCase().startsWith(typed)) {
+        if (item !== undefined && item.label.toLowerCase().startsWith(typed)) {
             return { ...state, active: i, typed };
         }
     }
@@ -161,27 +169,9 @@ export function clearTyped(state: SplitButtonState): SplitButtonState {
     return { ...state, typed: '' };
 }
 
-function firstEnabled(items: ReadonlyArray<SplitButtonItem>): number | null {
-    const i = items.findIndex(itemEnabled);
-    return i < 0 ? null : i;
-}
-
-function lastEnabled(items: ReadonlyArray<SplitButtonItem>): number | null {
-    for (let i = items.length - 1; i >= 0; i--) {
-        const item = items[i];
-        if (item !== undefined && itemEnabled(item)) return i;
-    }
-    return null;
-}
-
 function step(state: SplitButtonState, by: 1 | -1): number | null {
     const n = state.items.length;
     if (n === 0) return null;
-    let i = state.active ?? (by === 1 ? -1 : n);
-    for (let k = 0; k < n; k++) {
-        i = (i + by + n) % n;
-        const item = state.items[i];
-        if (item !== undefined && itemEnabled(item)) return i;
-    }
-    return null;
+    const from = state.active ?? (by === 1 ? -1 : n);
+    return (from + by + n) % n;
 }

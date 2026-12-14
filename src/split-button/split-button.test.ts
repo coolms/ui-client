@@ -36,17 +36,21 @@ describe('a split button', () => {
         expect(pressKey(s, 'ArrowDown')[0].open).toBe(false);
     });
 
-    it('the arrow opens on the first enabled item; ArrowUp on the arrow opens on the last', () => {
+    it('the arrow opens on the first item, enabled or not; ArrowUp on the arrow opens on the last', () => {
         const s = createSplitButton('save', ITEMS);
+        const firstDisabled = createSplitButton('save', [ITEMS[2]!, ITEMS[0]!]);
+        expect(toggleMenu(firstDisabled)).toMatchObject({ open: true, active: 0 });
         expect(toggleMenu(s)).toMatchObject({ open: true, active: 0 });
         expect(pressKey(s, 'ArrowUp')[0]).toMatchObject({ open: true, active: 3 });
         expect(toggleMenu(toggleMenu(s)).open).toBe(false);
     });
 
-    it('the arrows, Home and End move over enabled items only, wrapping', () => {
+    it('the arrows, Home and End move over every item, a disabled one included so its reason is reached, wrapping', () => {
         let s = toggleMenu(createSplitButton('save', ITEMS));
         s = pressKey(s, 'ArrowDown')[0];
         expect(s.active).toBe(1);
+        s = pressKey(s, 'ArrowDown')[0];
+        expect(s.active).toBe(2);
         s = pressKey(s, 'ArrowDown')[0];
         expect(s.active).toBe(3);
         s = pressKey(s, 'ArrowDown')[0];
@@ -67,19 +71,30 @@ describe('a split button', () => {
         expect(pressKey(open, 'Tab')[0].open).toBe(false);
     });
 
-    it('a disabled item cannot be chosen by a press', () => {
+    it('a disabled item answers its reason, by a press or by the keys, and the menu stays open on it', () => {
         const open = toggleMenu(createSplitButton('save', ITEMS));
-        expect(chooseItem(open, 'export')).toEqual([open, { kind: 'none' }]);
+        const refused = { kind: 'refused', reason: 'Nothing to export yet.' };
+        const [pressed, byPress] = chooseItem(open, 'export');
+        expect(byPress).toEqual(refused);
+        expect(pressed).toMatchObject({ open: true, active: 2 });
+        const onExport = pressKey(pressKey(open, 'ArrowDown')[0], 'ArrowDown')[0];
+        for (const key of ['Enter', ' '] as const) {
+            const [after, answer] = pressKey(onExport, key);
+            expect(answer).toEqual(refused);
+            expect(after).toMatchObject({ open: true, active: 2 });
+        }
         expect(chooseItem(open, 'print')[1]).toEqual({ kind: 'item', id: 'print' });
     });
 
-    it('type-ahead moves to the next enabled item starting with the letters typed, skipping a disabled one', () => {
+    it('type-ahead moves to the next item starting with the letters typed, a disabled one included', () => {
         let s = toggleMenu(createSplitButton('save', ITEMS));
         s = typeAhead(s, 's');
         expect(s.active).toBe(1);
         s = typeAhead(clearTyped(s), 's');
         expect(s.active).toBe(0);
         s = typeAhead(clearTyped(s), 'e');
+        expect(s.active).toBe(2);
+        s = typeAhead(clearTyped(s), 's');
         expect(s.active).toBe(0);
         s = typeAhead(typeAhead(clearTyped(s), 's'), 'a');
         expect(s.active).toBe(1);
