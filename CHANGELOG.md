@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **The period** (`period`): one field for when something happens, a first and last day with times beside them when
+  it is not all day. Its value is the wall-clock `{ start, end, allDay }` forms keep, unchanged going in and out. Its
+  text follows the person's profile (date format, 12 or 24 hour time): "9-11 Nov 2026", "9 Nov, 10:00-11:00", both
+  dates and times when it spans days; a numeric format shows each end in it, never the device's. A spoken label apart
+  from the text. The picker as a reducer (a first and last day on one calendar, times, all day, months) with the month
+  it draws (each day's place, today in the person's zone from the instant given), and refusals as sentences (an end
+  before its start, a time that is not one). The profile date and time formats it reads are the ones the admin's
+  range picker used, lifted here so every drawing shares them.
+
 ## 0.1.0-alpha.14 - 2026-12-14
 
 - The session's calls to the server, beside its core, so every page that shares the sign-in makes them the same way:
