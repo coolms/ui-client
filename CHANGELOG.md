@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.14 - 2026-12-14
 
 - The session's calls to the server, beside its core, so every page that shares the sign-in makes them the same way:
   refreshOver (POST /api/v1/auth/refresh) and revocationOver (POST /api/v1/auth/logout) over a SessionHttp port (a
