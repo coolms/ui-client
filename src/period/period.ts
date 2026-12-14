@@ -283,8 +283,11 @@ export function pickerReduce(state: PickerState, event: PickerEvent): PickerStat
                 : { ...state, end: event.date, focus: event.date, choosingEnd: false, hover: null };
         case 'hover':
             return { ...state, hover: event.date };
-        case 'month':
-            return { ...state, month: shiftMonth(state.month, event.delta) };
+        case 'month': {
+            // The keyboard moves with the month shown, so the next key goes on from there.
+            const focus = addMonths(state.focus, event.delta);
+            return { ...state, month: shiftMonth(state.month, event.delta), focus, hover: state.choosingEnd ? focus : state.hover };
+        }
         case 'allDay':
             return { ...state, allDay: event.on };
         case 'focus':

@@ -106,7 +106,10 @@ describe('the period picker', () => {
         expect(days.find(d => d.date === '2026-10-31')!.inMonth).toBe(false);
     });
 
-    it('moves between months', () => {
+    it('moves between months, the keyboard with them', () => {
+        const next = pickerReduce(open(), { type: 'month', delta: 1 });
+        expect([next.month, next.focus]).toEqual(['2026-12', '2026-12-09']);
+        expect(pickerReduce(next, { type: 'key', key: 'ArrowDown' }).month).toBe('2026-12');
         expect(pickerReduce(open(), { type: 'month', delta: 2 }).month).toBe('2027-01');
         expect(pickerReduce(open(), { type: 'month', delta: -11 }).month).toBe('2025-12');
     });
