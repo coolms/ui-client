@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.13 - 2026-12-14
 
 - The editor shell's frame messages gain ready ({ type: 'coolms.editor.ready', path }): the page sends it once its bar
   and its close are drawn, so a host keeps a close of its own until then (a page that never comes up, a script error,
