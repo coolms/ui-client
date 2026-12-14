@@ -128,47 +128,71 @@ export function periodParts(value: PeriodValue): { startDate: string; startTime:
     return value.allDay ? { startDate, startTime: '', endDate, endTime: '' } : { startDate, startTime, endDate, endTime };
 }
 
-function dayMonth(date: string): string {
-    return `${parseInt(date.slice(8, 10), 10)} ${MONTH_SHORT[parseInt(date.slice(5, 7), 10) - 1]}`;
+/** How a named-month profile orders a day and its month, and joins the year: "9 Nov 2026" or "Nov 9, 2026". */
+function namedOrder(format: string): { monthFirst: boolean; yearJoin: string } {
+    const month = format.indexOf('MMM');
+    const day = format.search(/d/);
+    const monthFirst = month >= 0 && day >= 0 && month < day;
+    return { monthFirst, yearJoin: monthFirst ? ', ' : ' ' };
+}
+
+function monthName(date: string): string {
+    return MONTH_SHORT[parseInt(date.slice(5, 7), 10) - 1]!;
+}
+
+function dayOf(date: string): number {
+    return parseInt(date.slice(8, 10), 10);
 }
 
 /**
- * The field's text. With a profile date format that names the month (MMM): "9 Nov 2026", "9-11 Nov 2026",
- * "30 Nov → 2 Dec 2026", "9 Nov, 10:00-11:00", "9 Nov, 10:00 → 11 Nov, 11:00" (the year added when it is not the
- * same at both ends). With a numeric format, each end in that format: "2026-11-09 → 2026-11-11", "2026-11-09,
- * 10:00-11:00". Times in the profile's 12 or 24 hour form.
+ * The period in words, with the joins given: `to` between the two ends of a day range or a time range, `span`
+ * between the two ends when it spans days. The text and the spoken label are both built here, from the parts.
  */
-export function periodText(value: PeriodValue, profile: PeriodProfile): string {
+function periodWords(value: PeriodValue, profile: PeriodProfile, to: string, span: string): string {
     const { startDate, startTime, endDate, endTime } = periodParts(value);
     if (!startDate) return '';
     const t = (time: string): string => formatTime(time, profile.timeFormat);
-    const named = (profile.dateFormat ?? '').includes('MMM');
+    const format = profile.dateFormat ?? '';
     const sameDay = startDate === endDate || !endDate;
-    if (!named) {
+    const last = endDate || startDate;
+    if (!format.includes('MMM')) {
         const d = (date: string): string => formatDate(date, profile.dateFormat);
-        if (value.allDay) return sameDay ? d(startDate) : `${d(startDate)} → ${d(endDate)}`;
-        return sameDay ? `${d(startDate)}, ${t(startTime)}-${t(endTime)}` : `${d(startDate)}, ${t(startTime)} → ${d(endDate)}, ${t(endTime)}`;
+        if (value.allDay) return sameDay ? d(startDate) : `${d(startDate)}${span}${d(last)}`;
+        return sameDay ? `${d(startDate)}, ${t(startTime)}${to}${t(endTime)}` : `${d(startDate)}, ${t(startTime)}${span}${d(last)}, ${t(endTime)}`;
     }
-    const sy = startDate.slice(0, 4), ey = (endDate || startDate).slice(0, 4);
-    const sameYear = sy === ey;
+    const { monthFirst, yearJoin } = namedOrder(format);
+    const dm = (date: string): string => (monthFirst ? `${monthName(date)} ${dayOf(date)}` : `${dayOf(date)} ${monthName(date)}`);
+    const y = (date: string): string => date.slice(0, 4);
+    const sameYear = y(startDate) === y(last);
     if (value.allDay) {
-        if (sameDay) return `${dayMonth(startDate)} ${sy}`;
-        if (sameYear && startDate.slice(5, 7) === endDate.slice(5, 7)) {
-            return `${parseInt(startDate.slice(8, 10), 10)}-${dayMonth(endDate)} ${ey}`;
+        if (sameDay) return `${dm(startDate)}${yearJoin}${y(startDate)}`;
+        if (sameYear && startDate.slice(5, 7) === last.slice(5, 7)) {
+            const days = `${dayOf(startDate)}${to}${dayOf(last)}`;
+            return monthFirst ? `${monthName(startDate)} ${days}${yearJoin}${y(last)}` : `${days} ${monthName(startDate)}${yearJoin}${y(last)}`;
         }
-        return sameYear ? `${dayMonth(startDate)} → ${dayMonth(endDate)} ${ey}` : `${dayMonth(startDate)} ${sy} → ${dayMonth(endDate)} ${ey}`;
+        return sameYear
+            ? `${dm(startDate)}${span}${dm(last)}${yearJoin}${y(last)}`
+            : `${dm(startDate)}${yearJoin}${y(startDate)}${span}${dm(last)}${yearJoin}${y(last)}`;
     }
-    if (sameDay) return `${dayMonth(startDate)}, ${t(startTime)}-${t(endTime)}`;
+    if (sameDay) return `${dm(startDate)}, ${t(startTime)}${to}${t(endTime)}`;
     return sameYear
-        ? `${dayMonth(startDate)}, ${t(startTime)} → ${dayMonth(endDate)}, ${t(endTime)}`
-        : `${dayMonth(startDate)} ${sy}, ${t(startTime)} → ${dayMonth(endDate)} ${ey}, ${t(endTime)}`;
+        ? `${dm(startDate)}, ${t(startTime)}${span}${dm(last)}, ${t(endTime)}`
+        : `${dm(startDate)}${yearJoin}${y(startDate)}, ${t(startTime)}${span}${dm(last)}${yearJoin}${y(last)}, ${t(endTime)}`;
 }
 
-/** The field's accessible label: the text spelled out, never with an arrow or a bare dash. */
+/**
+ * The field's text. With a profile date format that names the month (MMM), compact, in the format's order:
+ * "9-11 Nov 2026" or "Nov 9-11, 2026", "9 Nov, 10:00-11:00", "9 Nov, 10:00 → 11 Nov, 11:00" (both years when they
+ * differ). With a numeric format, each end in that format: "2026-11-09 → 2026-11-11". Times in the profile's 12 or
+ * 24 hour form.
+ */
+export function periodText(value: PeriodValue, profile: PeriodProfile): string {
+    return periodWords(value, profile, '-', ' → ');
+}
+
+/** The field's accessible label: the same period spoken, built from its parts, with "to" for every range. */
 export function periodLabel(value: PeriodValue, profile: PeriodProfile): string {
-    const text = periodText(value, profile);
-    if (!text) return 'No period chosen';
-    return text.replace(/ → /g, ' to ').replace(/(\d)-(\d)/g, '$1 to $2').replace(/-(\d{1,2} [A-Z])/g, ' to $1');
+    return periodWords(value, profile, ' to ', ' to ') || 'No period chosen';
 }
 
 /** Today's date (YYYY-MM-DD) in a zone, at an instant; the instant is passed, never read from the clock here. */
@@ -192,7 +216,11 @@ export interface PickerState {
     /** Waiting for the last day: the first was chosen. */
     readonly choosingEnd: boolean;
     readonly hover: string | null;
-    readonly refusal: string | null;
+    /** The day the keyboard is on. */
+    readonly focus: string;
+    /** What was refused at each end, kept until that end is put right. */
+    readonly startRefusal: string | null;
+    readonly endRefusal: string | null;
 }
 
 export type PickerEvent =
@@ -200,7 +228,10 @@ export type PickerEvent =
     | { readonly type: 'hover'; readonly date: string | null }
     | { readonly type: 'month'; readonly delta: number }
     | { readonly type: 'time'; readonly side: 'start' | 'end'; readonly raw: string }
-    | { readonly type: 'allDay'; readonly on: boolean };
+    | { readonly type: 'allDay'; readonly on: boolean }
+    | { readonly type: 'focus'; readonly date: string }
+    /** Arrows move a day or a week, PageUp/PageDown a month, Home/End to the week's ends; Enter or Space chooses. */
+    | { readonly type: 'key'; readonly key: string };
 
 /** The picker opened on a value: its month, its days and times. */
 export function openPicker(value: PeriodValue): PickerState {
@@ -214,7 +245,9 @@ export function openPicker(value: PeriodValue): PickerState {
         allDay: value.allDay,
         choosingEnd: false,
         hover: null,
-        refusal: null,
+        focus: startDate || '1970-01-01',
+        startRefusal: null,
+        endRefusal: null,
     };
 }
 
@@ -224,33 +257,68 @@ function shiftMonth(month: string, delta: number): string {
     return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-/** The picker after one event. A first click chooses the first day, a second the last (earlier swaps them). */
+function addDays(date: string, days: number): string {
+    const d = new Date(Date.UTC(parseInt(date.slice(0, 4), 10), parseInt(date.slice(5, 7), 10) - 1, parseInt(date.slice(8, 10), 10) + days));
+    return d.toISOString().slice(0, 10);
+}
+
+function addMonths(date: string, months: number): string {
+    const y = parseInt(date.slice(0, 4), 10), m = parseInt(date.slice(5, 7), 10) - 1 + months, day = parseInt(date.slice(8, 10), 10);
+    const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(y, m, Math.min(day, lastDay))).toISOString().slice(0, 10);
+}
+
+/** The picker with the keyboard on `date`, the month following it. */
+function focused(state: PickerState, date: string): PickerState {
+    return { ...state, focus: date, month: date.slice(0, 7), hover: state.choosingEnd ? date : state.hover };
+}
+
+/** The picker after one event. A first day chosen, then a last (an earlier one swaps them). */
 export function pickerReduce(state: PickerState, event: PickerEvent): PickerState {
     switch (event.type) {
         case 'day':
-            if (!state.choosingEnd) return { ...state, start: event.date, end: event.date, choosingEnd: true, refusal: null };
+            if (!state.choosingEnd) return { ...state, start: event.date, end: event.date, focus: event.date, choosingEnd: true };
             return event.date < state.start
-                ? { ...state, start: event.date, end: state.start, choosingEnd: false, hover: null, refusal: null }
-                : { ...state, end: event.date, choosingEnd: false, hover: null, refusal: null };
+                ? { ...state, start: event.date, end: state.start, focus: event.date, choosingEnd: false, hover: null }
+                : { ...state, end: event.date, focus: event.date, choosingEnd: false, hover: null };
         case 'hover':
             return { ...state, hover: event.date };
         case 'month':
             return { ...state, month: shiftMonth(state.month, event.delta) };
         case 'allDay':
-            return { ...state, allDay: event.on, refusal: null };
+            return { ...state, allDay: event.on };
+        case 'focus':
+            return focused(state, event.date);
+        case 'key': {
+            const weekday = (new Date(state.focus + 'T00:00:00Z').getUTCDay() + 6) % 7;
+            switch (event.key) {
+                case 'ArrowLeft': return focused(state, addDays(state.focus, -1));
+                case 'ArrowRight': return focused(state, addDays(state.focus, 1));
+                case 'ArrowUp': return focused(state, addDays(state.focus, -7));
+                case 'ArrowDown': return focused(state, addDays(state.focus, 7));
+                case 'PageUp': return focused(state, addMonths(state.focus, -1));
+                case 'PageDown': return focused(state, addMonths(state.focus, 1));
+                case 'Home': return focused(state, addDays(state.focus, -weekday));
+                case 'End': return focused(state, addDays(state.focus, 6 - weekday));
+                case 'Enter':
+                case ' ': return pickerReduce(state, { type: 'day', date: state.focus });
+                default: return state;
+            }
+        }
         case 'time': {
             const parsed = parseTime(event.raw);
-            if (parsed === null || parsed === '') return { ...state, refusal: `${NOT_A_TIME} ${event.raw.trim()}` };
-            const next = event.side === 'start' ? { ...state, startTime: parsed } : { ...state, endTime: parsed };
-            return { ...next, refusal: null };
+            const refusal = parsed === null || parsed === '' ? `${NOT_A_TIME} ${event.raw.trim()}` : null;
+            if (event.side === 'start') return refusal ? { ...state, startRefusal: refusal } : { ...state, startTime: parsed!, startRefusal: null };
+            return refusal ? { ...state, endRefusal: refusal } : { ...state, endTime: parsed!, endRefusal: null };
         }
     }
 }
 
 /** The value the picker would give, or why it gives none. */
 export function pickerResult(state: PickerState): { kind: 'value'; value: PeriodValue } | { kind: 'refused'; reason: string } {
-    if (state.refusal !== null) return { kind: 'refused', reason: state.refusal };
     if (state.allDay) return { kind: 'value', value: { start: state.start, end: state.end, allDay: true } };
+    const refused = state.startRefusal ?? state.endRefusal;
+    if (refused !== null) return { kind: 'refused', reason: refused };
     const start = `${state.start}T${state.startTime}:00`;
     const end = `${state.end}T${state.endTime}:00`;
     if (end < start) return { kind: 'refused', reason: END_BEFORE_START };
@@ -263,6 +331,8 @@ export interface PickerDay {
     readonly day: number;
     readonly inMonth: boolean;
     readonly today: boolean;
+    /** The keyboard is on it. */
+    readonly focused: boolean;
     /** Its place in the chosen period (the hovered one while the last day is being chosen). */
     readonly role: 'start' | 'end' | 'single' | 'inside' | null;
 }
@@ -282,7 +352,7 @@ export function pickerMonth(state: PickerState, today: string): readonly (readon
             const iso = date.toISOString().slice(0, 10);
             const role = lo === hi && iso === lo ? 'single'
                 : iso === lo ? 'start' : iso === hi ? 'end' : iso > lo && iso < hi ? 'inside' : null;
-            week.push({ date: iso, day: date.getUTCDate(), inMonth: date.getUTCMonth() === m, today: iso === today, role: lo ? role : null });
+            week.push({ date: iso, day: date.getUTCDate(), inMonth: date.getUTCMonth() === m, today: iso === today, focused: iso === state.focus, role: lo ? role : null });
         }
         weeks.push(week);
         if (w >= 3 && new Date(Date.UTC(y, m, 1 - offset + (w + 1) * 7)).getUTCMonth() !== m) break;

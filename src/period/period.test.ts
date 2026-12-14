@@ -116,4 +116,46 @@ describe('the period picker', () => {
         expect(todayIn('Europe/Berlin', instant)).toBe('2026-11-10');
         expect(todayIn('America/New_York', instant)).toBe('2026-11-09');
     });
+
+    it("keeps a refused time refused at its own end, whatever the other end does", () => {
+        let s = pickerReduce(open(), { type: 'time', side: 'start', raw: '25:00' });
+        s = pickerReduce(s, { type: 'time', side: 'end', raw: '12:00' });
+        expect(pickerResult(s)).toEqual({ kind: 'refused', reason: 'This is not a time: 25:00' });
+        s = pickerReduce(s, { type: 'time', side: 'start', raw: '11:00' });
+        expect(pickerResult(s)).toEqual({ kind: 'value', value: { start: '2026-11-09T11:00:00', end: '2026-11-09T12:00:00', allDay: false } });
+    });
+
+    it("moves the keyboard by day, week and month, the month following, and Enter chooses", () => {
+        let s = open();
+        expect(s.focus).toBe('2026-11-09');
+        s = pickerReduce(s, { type: 'key', key: 'ArrowRight' });
+        s = pickerReduce(s, { type: 'key', key: 'ArrowDown' });
+        expect(s.focus).toBe('2026-11-17');
+        s = pickerReduce(s, { type: 'key', key: 'Home' });
+        expect(s.focus).toBe('2026-11-16');
+        s = pickerReduce(s, { type: 'key', key: 'End' });
+        expect(s.focus).toBe('2026-11-22');
+        s = pickerReduce(s, { type: 'key', key: 'PageDown' });
+        expect([s.focus, s.month]).toEqual(['2026-12-22', '2026-12']);
+        s = pickerReduce(pickerReduce(s, { type: 'key', key: 'Enter' }), { type: 'key', key: 'ArrowRight' });
+        s = pickerReduce(s, { type: 'key', key: 'Enter' });
+        expect([s.start, s.end]).toEqual(['2026-12-22', '2026-12-23']);
+        expect(pickerMonth(s, '2026-12-01').flat().find(d => d.focused)!.date).toBe('2026-12-23');
+    });
 });
+
+describe("the period in the profile's order", () => {
+    const US: PeriodProfile = { dateFormat: 'MMM d, yyyy', timeFormat: '12h', timeZone: 'America/New_York' };
+
+    it("puts the month first when the format does", () => {
+        expect(periodText({ start: '2026-11-09', end: '2026-11-11', allDay: true }, US)).toBe('Nov 9-11, 2026');
+        expect(periodText({ start: '2026-11-09', end: '2026-11-09', allDay: true }, US)).toBe('Nov 9, 2026');
+        expect(periodText({ start: '2026-11-09T10:00:00', end: '2026-11-09T11:00:00', allDay: false }, US)).toBe('Nov 9, 10:00 AM-11:00 AM');
+    });
+
+    it("speaks a numeric profile's dates whole, never splitting them at their own dashes", () => {
+        expect(periodLabel({ start: '2026-11-09', end: '2026-11-11', allDay: true }, NUMERIC)).toBe('2026-11-09 to 2026-11-11');
+        expect(periodLabel({ start: '2026-11-09T10:00:00', end: '2026-11-09T11:00:00', allDay: false }, NUMERIC)).toBe('2026-11-09, 10:00 to 11:00');
+    });
+});
+
