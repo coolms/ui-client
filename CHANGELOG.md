@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.9 - 2026-12-14
 
 - The create-file core: the kinds the server offers for a folder (its creatable-kinds answer; none means the folder
   offers nothing to create), the kind and format chosen (another kind starts in its default format, its options
