@@ -126,7 +126,8 @@ export const NAME_MAX = 200;
 
 /**
  * Which rule a name breaks, as the server refuses names; each host words it from its own catalogue. A forbidden
- * character is one of / \\ : * ? " < > |.
+ * character is one of / \\ : * ? " < > |; 'dots' is two dots in a row inside a name (one starting with a dot is
+ * 'leading-dot', as the server says first).
  */
 export type NameProblem = 'forbidden-character' | 'control-character' | 'dots' | 'leading-dot' | 'too-long';
 
@@ -134,12 +135,13 @@ export type NameProblem = 'forbidden-character' | 'control-character' | 'dots' |
 export function nameProblem(state: CreateFileState): NameProblem | null {
     const name = state.name.trim();
     if (name === '') return null;
+    // In the server's order, so both name the same rule; the length counted in characters, as the server counts it.
+    if ([...name].length > NAME_MAX) return 'too-long';
+    if (name.startsWith('.')) return 'leading-dot';
+    if (name.includes('..')) return 'dots';
     if (/[/\\:*?"<>|]/.test(name)) return 'forbidden-character';
     // eslint-disable-next-line no-control-regex
     if (/[\u0000-\u001f\u007f]/.test(name)) return 'control-character';
-    if (name === '.' || name.includes('..')) return 'dots';
-    if (name.startsWith('.')) return 'leading-dot';
-    if (name.length > NAME_MAX) return 'too-long';
     return null;
 }
 

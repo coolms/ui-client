@@ -84,7 +84,10 @@ describe('creating a file in a folder', () => {
         for (const c of ['\\', ':', '*', '?', '"', '<', '>', '|']) expect(nameProblem(typeName(s, `a${c}b`))).toBe('forbidden-character');
         expect(nameProblem(typeName(s, 'a\u0007b'))).toBe('control-character');
         expect(nameProblem(typeName(s, 'a..b'))).toBe('dots');
-        expect(nameProblem(typeName(s, '..'))).toBe('dots');
+        expect(nameProblem(typeName(s, '..'))).toBe('leading-dot');
+        expect(nameProblem(typeName(s, '.a..b'))).toBe('leading-dot');
+        expect(nameProblem(typeName(s, 'a..b/c'))).toBe('dots');
+        expect(nameProblem(typeName(s, '😀'.repeat(NAME_MAX)))).toBeNull();
         expect(nameProblem(typeName(s, 'x'.repeat(NAME_MAX + 1)))).toBe('too-long');
         expect(nameProblem(typeName(s, 'x'.repeat(NAME_MAX)))).toBeNull();
         expect(nameProblem(typeName(s, '.hidden'))).toBe('leading-dot');
