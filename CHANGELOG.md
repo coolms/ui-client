@@ -6,7 +6,8 @@
   options' first values (optionValues, an image's width and height), which the dialog starts from on opening and on
   every kind chosen; the options form is the server form renderer's render definition. Which rule a name breaks
   follows the server's refusals: a forbidden character (/ \\ : * ? " < > |), a control character, two dots, a leading
-  dot, too long. The reason 'slash' is now 'forbidden-character'.
+  dot, too long, in the server's order. Two dots in a row are refused anywhere in a name, as the server refuses them
+  ("Notes... draft" too). The reason 'slash' is now 'forbidden-character'.
 
 ## 0.1.0-alpha.9 - 2026-12-14
 

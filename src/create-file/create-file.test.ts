@@ -87,6 +87,8 @@ describe('creating a file in a folder', () => {
         expect(nameProblem(typeName(s, '..'))).toBe('leading-dot');
         expect(nameProblem(typeName(s, '.a..b'))).toBe('leading-dot');
         expect(nameProblem(typeName(s, 'a..b/c'))).toBe('dots');
+        // As the server refuses today (two dots in a row anywhere), so Create is never ready for a name it refuses.
+        expect(nameProblem(typeName(s, 'Notes... draft'))).toBe('dots');
         expect(nameProblem(typeName(s, '😀'.repeat(NAME_MAX)))).toBeNull();
         expect(nameProblem(typeName(s, 'x'.repeat(NAME_MAX + 1)))).toBe('too-long');
         expect(nameProblem(typeName(s, 'x'.repeat(NAME_MAX)))).toBeNull();
