@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.10 - 2026-12-14
 
 - The create-file core follows the registry as served: a kind names what opens it (opensWith: editor, viewer) and its
   options' first values (optionValues, an image's width and height), which the dialog starts from on opening and on
