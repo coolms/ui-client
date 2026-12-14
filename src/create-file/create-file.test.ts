@@ -5,6 +5,7 @@ import {
     createFileDialog,
     createReady,
     createRequest,
+    NAME_MAX,
     nameProblem,
     offersCreate,
     setOptions,
@@ -69,16 +70,21 @@ describe('creating a file in a folder', () => {
         let s = createFileDialog('/f', [DOCUMENT]);
         expect(typeName(s, 'report.docx').name).toBe('report');
         expect(typeName(s, 'report.DOTX').name).toBe('report');
+        expect(typeName(s, 'report.docx.docx').name).toBe('report');
+        expect(typeName(s, 'notes.txt.docx').name).toBe('notes.txt');
         expect(typeName(s, 'version 1.2').name).toBe('version 1.2');
         s = typeName(s, 'notes.txt');
         expect(s.name).toBe('notes.txt');
     });
 
-    it('a name with a slash or a leading dot is refused in words, and Create waits for a usable name', () => {
+    it('a name says which rule it breaks (the host words it), and Create waits for a usable name', () => {
         let s = createFileDialog('/f', [DOCUMENT]);
         expect(createReady(s)).toBe(false);
-        expect(nameProblem(typeName(s, 'a/b'))).toBe('A name cannot hold a slash.');
-        expect(nameProblem(typeName(s, '.hidden'))).toBe('A name cannot start with a dot.');
+        expect(nameProblem(typeName(s, 'a/b'))).toBe('slash');
+        expect(nameProblem(typeName(s, '..'))).toBe('dots');
+        expect(nameProblem(typeName(s, 'x'.repeat(NAME_MAX + 1)))).toBe('too-long');
+        expect(nameProblem(typeName(s, 'x'.repeat(NAME_MAX)))).toBeNull();
+        expect(nameProblem(typeName(s, '.hidden'))).toBe('leading-dot');
         expect(createReady(typeName(s, '.hidden'))).toBe(false);
         s = typeName(s, '  Sales contract ');
         expect(nameProblem(s)).toBeNull();

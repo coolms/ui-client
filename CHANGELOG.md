@@ -6,7 +6,8 @@
   offers nothing to create), the kind and format chosen (another kind starts in its default format, its options
   cleared), the name typed without its extension (an extension the kind creates is taken off as typed) and the
   extension shown beside it, which follows the format and turns while a boolean option is on (Template: docx to dotx).
-  It says why a name cannot be used, whether Create is ready, and the request the server takes; the kind's options
+  It says which rule a name breaks (slash, dots, leading-dot, too-long; NAME_MAX 200) for each host to word, whether
+  Create is ready, and the request the server takes; the kind's options
   form stays the host's form renderer's.
 
 ## 0.1.0-alpha.8 - 2026-12-13

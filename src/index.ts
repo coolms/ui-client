@@ -70,10 +70,11 @@ export {
     createFileDialog,
     createReady,
     createRequest,
+    NAME_MAX,
     nameProblem,
     offersCreate,
     setOptions,
     shownExtension,
     typeName,
 } from './create-file/create-file.js';
-export type { CreatableFormat, CreatableKind, CreateFileRequest, CreateFileState, ExtensionWhen } from './create-file/create-file.js';
+export type { CreatableFormat, CreatableKind, CreateFileRequest, CreateFileState, ExtensionWhen, NameProblem } from './create-file/create-file.js';

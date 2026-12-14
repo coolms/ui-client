@@ -116,14 +116,20 @@ export function shownExtension(state: CreateFileState): string | null {
     return when?.extension ?? format.extension;
 }
 
-/** Why the name cannot be used, in a sentence; null while it can (or is still empty). */
-export function nameProblem(state: CreateFileState): string | null {
+/** The most characters a name holds, without its extension. */
+export const NAME_MAX = 200;
+
+/** Which rule a name breaks; each host words it from its own catalogue. */
+export type NameProblem = 'slash' | 'dots' | 'leading-dot' | 'too-long';
+
+/** Which rule the name breaks; null while it can be used (or is still empty). */
+export function nameProblem(state: CreateFileState): NameProblem | null {
     const name = state.name.trim();
     if (name === '') return null;
-    if (/[/\\]/.test(name)) return 'A name cannot hold a slash.';
-    if (name === '.' || name === '..') return 'A name cannot be a dot or two dots.';
-    if (name.startsWith('.')) return 'A name cannot start with a dot.';
-    if (name.length > 200) return 'A name is at most 200 characters.';
+    if (/[/\\]/.test(name)) return 'slash';
+    if (name === '.' || name === '..') return 'dots';
+    if (name.startsWith('.')) return 'leading-dot';
+    if (name.length > NAME_MAX) return 'too-long';
     return null;
 }
 
@@ -155,8 +161,12 @@ function withoutKnownExtension(typed: string, kind: CreatableKind | null): strin
     if (kind === null) return typed;
     const known = new Set(kind.formats.flatMap(f => [f.extension, ...(f.extensionWhen ?? []).map(w => w.extension)])
         .map(e => e.toLowerCase()));
-    const end = typed.trimEnd();
-    const dot = end.lastIndexOf('.');
-    if (dot <= 0) return typed;
-    return known.has(end.slice(dot + 1).toLowerCase()) ? end.slice(0, dot) : typed;
+    // Every known extension at the end goes ("report.docx.docx" is "report"); anything else stays part of the name.
+    let name = typed.trimEnd();
+    let took = false;
+    for (let dot = name.lastIndexOf('.'); dot > 0 && known.has(name.slice(dot + 1).toLowerCase()); dot = name.lastIndexOf('.')) {
+        name = name.slice(0, dot);
+        took = true;
+    }
+    return took ? name : typed;
 }
