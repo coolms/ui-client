@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The split button core: one primary action, always one press and never in the menu (refused, it answers its reason
+  instead, still one press to read it), and an arrow opening the further actions; no further actions, no arrow. The
+  menu opens on its first item; the arrows, Home, End and type-ahead move over every item, a disabled one included so
+  its reason is reached, wrapping; choosing a disabled item answers its reason and keeps the menu open; Enter or Space
+  chooses an enabled one; Escape or a press outside close with focus back to the arrow, choosing returns it to the
+  primary, Tab lets it move on. The host draws it (button, aria-haspopup="menu", menu, menuitem, aria-disabled items
+  still focusable), words the reasons and places the menu.
 - The editor shell core: what every editor page shares around its editor. The page address (a file by its path,
   the framed drawing, and where Close goes, accepted only as a same-origin path under the base once resolved, never the
   editors page itself), how a file opens from its rights and its kind's opening (write and an editor: editing; read:

@@ -115,6 +115,20 @@ export {
 } from './session/session.js';
 export { SESSION_REFRESH_LOCK, SESSION_STORAGE_KEYS } from './session/names.js';
 export {
+    chooseItem,
+    clearTyped,
+    close as closeSplitButton,
+    createSplitButton,
+    focusMoved,
+    hasMenu,
+    itemEnabled,
+    pressKey,
+    pressPrimary,
+    toggleMenu,
+    typeAhead,
+} from './split-button/split-button.js';
+export type { SplitButtonAnswer, SplitButtonItem, SplitButtonKey, SplitButtonState } from './split-button/split-button.js';
+export {
     acceptsFrameMessage,
     CANNOT_OPEN,
     changed,
