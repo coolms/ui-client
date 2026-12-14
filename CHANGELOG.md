@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- The session's calls to the server, beside its core, so every page that shares the sign-in makes them the same way:
+  refreshOver (POST /api/v1/auth/refresh) and revocationOver (POST /api/v1/auth/logout) over a SessionHttp port (a
+  JSON POST answered with status, headers and body; no platform types), refreshOutcomeOf (granted; rejected or
+  confirmation-required on 401; confirmation-required, audience-not-granted, audience-required or refused on 403;
+  rate-limited on 429 and unavailable on a 5xx, each with Retry-After; any other status an UnexpectedAnswerError),
+  grantOf, retryAfterMs, problemType, and the identity problem types, WRONG_INTERFACE among them (a refusal of one call
+  that keeps the session).
+
 ## 0.1.0-alpha.13 - 2026-12-14
 
 - The editor shell's frame messages gain ready ({ type: 'coolms.editor.ready', path }): the page sends it once its bar

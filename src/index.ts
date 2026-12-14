@@ -115,6 +115,23 @@ export {
 } from './session/session.js';
 export { SESSION_REFRESH_LOCK, SESSION_STORAGE_KEYS } from './session/names.js';
 export {
+    AUDIENCE_NOT_GRANTED,
+    AUDIENCE_REQUIRED,
+    CONFIRMATION_REQUIRED,
+    FALLBACK_LIFETIME_MS,
+    UnexpectedAnswerError,
+    WRONG_INTERFACE,
+    grantOf,
+    problemType,
+    refreshOutcomeOf,
+    refreshOver,
+    retryAfterMs,
+    revocationOver,
+    type Answer,
+    type AnswerHeaders,
+    type SessionHttp,
+} from './session/transport.js';
+export {
     chooseItem,
     clearTyped,
     close as closeSplitButton,
