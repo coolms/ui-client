@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.12 - 2026-12-14
 
 - The split button core: one primary action, always one press and never in the menu (refused, it answers its reason
   instead, still one press to read it), and an arrow opening the further actions; no further actions, no arrow. The
