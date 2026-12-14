@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The editor shell's frame messages gain ready ({ type: 'coolms.editor.ready', path }): the page sends it once its bar
+  and its close are drawn, so a host keeps a close of its own until then (a page that never comes up, a script error,
+  a refused session never shut a person in its frame). acceptsFrameMessage takes it with the same origin and window
+  checks as the others.
+
 ## 0.1.0-alpha.12 - 2026-12-14
 
 - The split button core: one primary action, always one press and never in the menu (refused, it answers its reason
