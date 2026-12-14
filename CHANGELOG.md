@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.11 - 2026-12-14
 
 - The session core, moved from Workspace's session package: one sign-in's tokens kept, refreshed once at a time
   (across tabs by the host's lock), a refusal ending the session, the server's time read for lifetimes, and a registry
