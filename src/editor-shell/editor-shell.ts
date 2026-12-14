@@ -313,8 +313,13 @@ export function guardsLeaving(state: EditorShellState): boolean {
     return state.dirty || state.saving;
 }
 
-/** The parent frame's message after a save or a close (sent only when framed, to the page's own origin). */
+/**
+ * The parent frame's messages: ready once the page's bar is drawn, then after each save and on closing (sent only when
+ * framed, to the page's own origin). Until ready, the host keeps a close of its own.
+ */
 export type EditorFrameMessage =
+    /** The page's bar, with its close, is drawn: from now on the page alone closes the frame. Sent once. */
+    | { readonly type: 'coolms.editor.ready'; readonly path: string }
     | { readonly type: 'coolms.editor.saved'; readonly path: string }
     | { readonly type: 'coolms.editor.closed'; readonly path: string; readonly saved: boolean };
 
@@ -327,6 +332,7 @@ export function acceptsFrameMessage(
     if (event.origin !== ownOrigin || event.source !== frameWindow || frameWindow === null) return null;
     const d = event.data as { type?: unknown; path?: unknown; saved?: unknown } | null;
     if (d === null || typeof d !== 'object' || typeof d.path !== 'string') return null;
+    if (d.type === 'coolms.editor.ready') return { type: 'coolms.editor.ready', path: d.path };
     if (d.type === 'coolms.editor.saved') return { type: 'coolms.editor.saved', path: d.path };
     if (d.type === 'coolms.editor.closed' && typeof d.saved === 'boolean') {
         return { type: 'coolms.editor.closed', path: d.path, saved: d.saved };

@@ -223,6 +223,11 @@ describe('a frame\'s message', () => {
         expect(acceptsFrameMessage({ ...ok, data: { type: 'coolms.editor.saved', path: '/a.txt' } }, ORIGIN, frame))
             .toEqual({ type: 'coolms.editor.saved', path: '/a.txt' });
         expect(acceptsFrameMessage({ ...ok, origin: 'https://evil.test' }, ORIGIN, frame)).toBeNull();
+        const ready = { ...ok, data: { type: 'coolms.editor.ready', path: '/a.txt' } };
+        expect(acceptsFrameMessage(ready, ORIGIN, frame)).toEqual({ type: 'coolms.editor.ready', path: '/a.txt' });
+        expect(acceptsFrameMessage({ ...ready, origin: 'https://evil.test' }, ORIGIN, frame)).toBeNull();
+        expect(acceptsFrameMessage({ ...ready, source: {} }, ORIGIN, frame)).toBeNull();
+        expect(acceptsFrameMessage({ ...ready, data: { type: 'coolms.editor.ready' } }, ORIGIN, frame)).toBeNull();
         expect(acceptsFrameMessage({ ...ok, source: {} }, ORIGIN, frame)).toBeNull();
         expect(acceptsFrameMessage({ ...ok, data: { type: 'coolms.editor.closed', path: '/a.txt' } }, ORIGIN, frame)).toBeNull();
         expect(acceptsFrameMessage({ ...ok, data: 'closed' }, ORIGIN, frame)).toBeNull();
