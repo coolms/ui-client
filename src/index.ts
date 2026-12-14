@@ -78,6 +78,42 @@ export {
     typeName,
 } from './create-file/create-file.js';
 export type { CreatableFormat, CreatableKind, CreateFileRequest, CreateFileState, ExtensionWhen, NameProblem } from './create-file/create-file.js';
+export { PasswordChangeRequiredError, RateLimitedError, ServerUnavailableError, SessionEndedError, type SessionEndReason } from './session/errors.js';
+export { lifetimeFromServer, parseHttpDate, parseIsoDateTime } from './session/http-time.js';
+export {
+  revocationUnavailable,
+  ssoUnavailable,
+  type ConfirmationMethod,
+  type MonotonicClock,
+  type PasswordSignIn,
+  type RefreshOutcome,
+  type RefreshTransport,
+  type Revocation,
+  type RevocationCause,
+  type RevocationOutcome,
+  type SignInOutcome,
+  type SsoProvider,
+  type SsoSignIn,
+  type TokenGrant,
+  type SharedGrant,
+  type TokenStore,
+} from './session/ports.js';
+export { SessionRegistry } from './session/registry.js';
+export {
+  REFRESH_LATER_MS,
+  REFRESH_RETRY_MS,
+  UNAVAILABLE_RETRY_MS,
+  UNAVAILABLE_WAIT_MAX_MS,
+  REFRESH_TIMEOUT_MS,
+  RefreshTimeoutError,
+  Session,
+  type Authorized,
+  type RefreshLock,
+  type SessionEvent,
+  type SessionOptions,
+  type SessionState,
+} from './session/session.js';
+export { SESSION_REFRESH_LOCK, SESSION_STORAGE_KEYS } from './session/names.js';
 export {
     chooseItem,
     clearTyped,

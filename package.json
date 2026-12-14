@@ -1,6 +1,6 @@
 {
   "name": "@coolms/ui-client",
-  "version": "0.1.0-alpha.10",
+  "version": "0.1.0-alpha.11",
   "description": "The CoolMS UI kits' shared cores, without a framework: the state and keyboard of a component, which the Angular and React kits draw: a dual listbox and tabs.",
   "license": "MIT",
   "author": "CoolMS",
