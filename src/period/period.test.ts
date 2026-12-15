@@ -57,7 +57,12 @@ describe("the period field's text", () => {
     it('follows 12 hour time, and a numeric format at each end', () => {
         expect(periodText(timed('2026-11-09T10:00:00', '2026-11-09T13:30:00'), { ...NAMED, timeFormat: '12h' }))
             .toBe('9 Nov, 10:00 AM-1:30 PM');
-        expect(periodText(allDay('2026-11-09', '2026-11-11'), NUMERIC)).toBe('2026-11-09 → 2026-11-11');
+        // A numeric format: both ends whole, joined by the word in the person's language, never an arrow.
+        expect(periodText(allDay('2026-11-09', '2026-11-11'), NUMERIC)).toBe('2026-11-09 to 2026-11-11');
+        expect(periodText(timed('2026-11-09T10:00:00', '2026-11-11T11:00:00'), NUMERIC)).toBe('2026-11-09, 10:00 to 2026-11-11, 11:00');
+        expect(periodText(allDay('2026-11-09', '2026-11-11'), { ...NUMERIC, dateFormat: 'dd.MM.yyyy', words: { to: 'bis' } }))
+            .toBe('09.11.2026 bis 11.11.2026');
+        expect(periodLabel(allDay('2026-11-09', '2026-11-11'), { ...NUMERIC, words: { to: 'bis' } })).toBe('2026-11-09 bis 2026-11-11');
     });
 
     it('has a spoken label apart from its text, with no arrow or bare dash', () => {

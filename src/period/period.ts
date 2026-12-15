@@ -17,6 +17,8 @@ export interface PeriodProfile {
     readonly dateFormat: string | null;
     readonly timeFormat: '12h' | '24h' | null;
     readonly timeZone: string | null;
+    /** Words in the person's language: `to`, joining the two ends of a span (default "to"). */
+    readonly words?: { readonly to?: string };
 }
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
@@ -156,9 +158,11 @@ function periodWords(value: PeriodValue, profile: PeriodProfile, to: string, spa
     const sameDay = startDate === endDate || !endDate;
     const last = endDate || startDate;
     if (!format.includes('MMM')) {
+        // A numeric format: both ends whole, joined by the word, never an arrow ("2026-11-09 to 2026-11-11").
+        const join = ` ${profile.words?.to ?? 'to'} `;
         const d = (date: string): string => formatDate(date, profile.dateFormat);
-        if (value.allDay) return sameDay ? d(startDate) : `${d(startDate)}${span}${d(last)}`;
-        return sameDay ? `${d(startDate)}, ${t(startTime)}${to}${t(endTime)}` : `${d(startDate)}, ${t(startTime)}${span}${d(last)}, ${t(endTime)}`;
+        if (value.allDay) return sameDay ? d(startDate) : `${d(startDate)}${join}${d(last)}`;
+        return sameDay ? `${d(startDate)}, ${t(startTime)}${to}${t(endTime)}` : `${d(startDate)}, ${t(startTime)}${join}${d(last)}, ${t(endTime)}`;
     }
     const { monthFirst, yearJoin } = namedOrder(format);
     const dm = (date: string): string => (monthFirst ? `${monthName(date)} ${dayOf(date)}` : `${dayOf(date)} ${monthName(date)}`);
@@ -183,7 +187,7 @@ function periodWords(value: PeriodValue, profile: PeriodProfile, to: string, spa
 /**
  * The field's text. With a profile date format that names the month (MMM), compact, in the format's order:
  * "9-11 Nov 2026" or "Nov 9-11, 2026", "9 Nov, 10:00-11:00", "9 Nov, 10:00 → 11 Nov, 11:00" (both years when they
- * differ). With a numeric format, each end in that format: "2026-11-09 → 2026-11-11". Times in the profile's 12 or
+ * differ). With a numeric format, both ends whole, joined by the word `to`: "2026-11-09 to 2026-11-11". Times in the profile's 12 or
  * 24 hour form.
  */
 export function periodText(value: PeriodValue, profile: PeriodProfile): string {
@@ -192,7 +196,8 @@ export function periodText(value: PeriodValue, profile: PeriodProfile): string {
 
 /** The field's accessible label: the same period spoken, built from its parts, with "to" for every range. */
 export function periodLabel(value: PeriodValue, profile: PeriodProfile): string {
-    return periodWords(value, profile, ' to ', ' to ') || 'No period chosen';
+    const to = ` ${profile.words?.to ?? 'to'} `;
+    return periodWords(value, profile, to, to) || 'No period chosen';
 }
 
 /** Today's date (YYYY-MM-DD) in a zone, at an instant; the instant is passed, never read from the clock here. */
