@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Drag and drop in the dual listbox**: `dragged` says which rows a drag carries (the selection when the grabbed row
+  is in it, else that row; never a fixed one); `drop` moves them to the other side as the buttons do, or, on the
+  chosen side, reorders them. The drop line names the row it sits before, so a search on the list changes nothing.
+- **An orderable chosen list** (`createDualListbox(items, ids, { orderable: true })`, where order means priority): the
+  chosen list keeps the order given and the order the person sets, and `chosenIds` gives it back in that order. Off
+  (the default), the chosen list follows the items' order as before, and a drop on its own side changes nothing.
+
 ## 0.1.0-alpha.18 - 2026-12-14
 
 - **A moved start time keeps the period's length**: the end moves by the same amount (10:00-11:00, start moved to

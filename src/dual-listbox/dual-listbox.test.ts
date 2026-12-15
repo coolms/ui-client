@@ -1,6 +1,8 @@
 import {
     chosenIds,
     createDualListbox,
+    dragged,
+    drop,
     key,
     moveAll,
     moveOne,
@@ -153,3 +155,71 @@ describe('a dual listbox: the keyboard', () => {
         expect(key(s0, 'available', { key: 'Tab' }).handled).toBe(false);
     });
 });
+
+describe('a dual listbox: drag and drop', () => {
+    it('carries the selection when the grabbed row is in it, else that row alone; never a fixed row', () => {
+        let s = createDualListbox(ITEMS, []);
+        s = pick(s, 'available', 'content');
+        s = pick(s, 'available', 'mail', { toggle: true });
+        expect(dragged(s, 'available', 'mail')).toEqual(['content', 'mail']);
+        expect(dragged(s, 'available', 'users')).toEqual(['users']);
+        expect(dragged(s, 'available', 'admin')).toEqual([]);
+    });
+
+    it('moves several rows to the other side at once, as the buttons do, both ways', () => {
+        const s = createDualListbox(ITEMS, ['users']);
+        const there = drop(s, 'available', ['mail', 'content'], 'chosen', null);
+        expect(chosenIds(there.state)).toEqual(['users', 'content', 'mail']);
+        expect(there.event).toEqual({ moved: ['content', 'mail'], to: 'chosen' });
+        const back = drop(there.state, 'chosen', ['users', 'mail'], 'available', 'content');
+        expect(chosenIds(back.state)).toEqual(['content']);
+        expect(drop(s, 'available', ['admin'], 'chosen', null).event).toBeNull();
+    });
+
+    it('has no order of its own unless orderable: a drop line and a drop on the same side change nothing', () => {
+        const s = createDualListbox(ITEMS, ['mail', 'users']);
+        expect(chosenIds(drop(s, 'available', ['content'], 'chosen', 'users').state)).toEqual(['users', 'content', 'mail']);
+        const same = drop(s, 'chosen', ['mail'], 'chosen', 'users');
+        expect(same.event).toBeNull();
+        expect(same.state).toBe(s);
+    });
+
+    describe('orderable (order means priority)', () => {
+        const ordered = (): ReturnType<typeof createDualListbox> => createDualListbox(ITEMS, ['mail', 'users', 'content'], { orderable: true });
+
+        it('keeps the order given, and the value is that order', () => {
+            expect(chosenIds(ordered())).toEqual(['mail', 'users', 'content']);
+            expect(ids(visible(ordered(), 'chosen'))).toEqual(['mail', 'users', 'content']);
+        });
+
+        it('places dropped rows at the line, or last; the buttons add at the end', () => {
+            const s = createDualListbox(ITEMS, ['mail', 'users'], { orderable: true });
+            expect(chosenIds(drop(s, 'available', ['content'], 'chosen', 'users').state)).toEqual(['mail', 'content', 'users']);
+            expect(chosenIds(drop(s, 'available', ['content', 'elodie'], 'chosen', null).state)).toEqual(['mail', 'users', 'content', 'elodie']);
+            expect(chosenIds(moveOne(s, 'available', 'content').state)).toEqual(['mail', 'users', 'content']);
+        });
+
+        it('reorders by drag within the chosen list, several rows at once, and says so', () => {
+            const up = drop(ordered(), 'chosen', ['content'], 'chosen', 'mail');
+            expect(chosenIds(up.state)).toEqual(['content', 'mail', 'users']);
+            expect(up.event).toEqual({ moved: ['content'], to: 'chosen', reordered: true });
+            const two = drop(ordered(), 'chosen', ['mail', 'users'], 'chosen', null);
+            expect(chosenIds(two.state)).toEqual(['content', 'mail', 'users']);
+        });
+
+        it('a drop on its own place changes nothing; a line on a dragged row means after the dragged rows', () => {
+            expect(drop(ordered(), 'chosen', ['users'], 'chosen', 'content').event).toBeNull();
+            const s = drop(ordered(), 'chosen', ['mail', 'users'], 'chosen', 'users');
+            expect(s.event).toBeNull();
+            const avail = drop(ordered(), 'available', ['elodie'], 'available', null);
+            expect([avail.event, chosenIds(avail.state)]).toEqual([null, ['mail', 'users', 'content']]);
+        });
+
+        it('keeps its order through a search: the line names a row, not a place in the filtered list', () => {
+            const s = setSearch(ordered(), 'chosen', 'u');
+            expect(ids(visible(s, 'chosen'))).toEqual(['users', 'content']);
+            expect(chosenIds(drop(s, 'chosen', ['content'], 'chosen', 'users').state)).toEqual(['mail', 'content', 'users']);
+        });
+    });
+});
+
