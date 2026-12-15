@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **A numeric date profile joins the two ends with the word `to`**: both ends whole, in the profile's format, joined by
+  the word in the person's language (`PeriodProfile.words.to`, default "to"), never an arrow: "2026-11-09 to 2026-11-11".
+  The spoken label uses the same word.
+
 ## 0.1.0-alpha.16 - 2026-12-14
 
 - **The period picker keeps the month and the keyboard together**: a month moved puts the keyboard on the same day of
