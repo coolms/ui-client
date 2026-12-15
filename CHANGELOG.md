@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.19 - 2026-12-14
 
 - **Drag and drop in the dual listbox**: `dragged` says which rows a drag carries (the selection when the grabbed row
   is in it, else that row; never a fixed one); `drop` moves them to the other side as the buttons do, or, on the
