@@ -187,6 +187,20 @@ function placed(state: DualListboxState, chosen: ReadonlySet<string>, ids: reado
     return at < 0 ? [...rest, ...inOrder] : [...rest.slice(0, at), ...inOrder, ...rest.slice(at)];
 }
 
+/**
+ * Where rows arriving on the chosen side may go: after its last fixed row, where the buttons put them, so no order is
+ * reachable by a drop that the keys cannot reach. A line inside that part is kept; one above it moves to its start.
+ */
+function arrival(state: DualListboxState, ids: readonly string[], before: string | null): string | null {
+    const fixed = new Set(state.items.filter((i) => i.fixed === true).map((i) => i.id));
+    const lastFixed = [...state.order].reverse().find((id) => fixed.has(id));
+    if (lastFixed === undefined || before === null) return before;
+    const fence = state.order.indexOf(lastFixed);
+    if (state.order.indexOf(before) > fence) return before;
+    const moving = new Set(ids);
+    return state.order.slice(fence + 1).find((id) => !moving.has(id)) ?? null;
+}
+
 /** Moves these items from a side to the other: they arrive selected there, so a second move takes them back. */
 function moveIds(state: DualListboxState, from: Side, ids: readonly string[], before: string | null = null): Step {
     if (ids.length === 0) return { state, event: null };
@@ -196,7 +210,7 @@ function moveIds(state: DualListboxState, from: Side, ids: readonly string[], be
         if (to === 'chosen') chosen.add(id);
         else chosen.delete(id);
     }
-    const order = to === 'chosen' ? placed(state, chosen, ids, before) : state.order.filter((id) => chosen.has(id));
+    const order = to === 'chosen' ? placed(state, chosen, ids, arrival(state, ids, before)) : state.order.filter((id) => chosen.has(id));
     let next: DualListboxState = { ...state, chosen, order };
     const target = sideOf(next, to);
     next = withSide(next, to, { ...target, selected: new Set(ids), anchor: ids[0], active: ids[0] });
