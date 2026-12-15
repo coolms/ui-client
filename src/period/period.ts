@@ -17,8 +17,11 @@ export interface PeriodProfile {
     readonly dateFormat: string | null;
     readonly timeFormat: '12h' | '24h' | null;
     readonly timeZone: string | null;
-    /** Words in the person's language: `to`, joining the two ends of a span (default "to"). */
-    readonly words?: { readonly to?: string };
+    /**
+     * Words in the person's language: `to`, joining the two ends of a span (default "to"); `months`, the twelve short
+     * month names, January first (default English).
+     */
+    readonly words?: { readonly to?: string; readonly months?: readonly string[] };
 }
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
@@ -36,14 +39,14 @@ function isValidDate(yyyy: string, MM: string, dd: string): boolean {
     return d <= new Date(Date.UTC(y, m, 0)).getUTCDate();
 }
 
-/** A date (YYYY-MM-DD) in the profile's date format; anything else unchanged. */
-export function formatDate(date: string, format: string | null | undefined): string {
+/** A date (YYYY-MM-DD) in the profile's date format, MMM in the month names given; anything else unchanged. */
+export function formatDate(date: string, format: string | null | undefined, months?: readonly string[]): string {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
     if (!m) return date;
     const [, yyyy, MM, dd] = m;
     return (format || 'yyyy-MM-dd')
         .replace(/yyyy/g, yyyy)
-        .replace(/MMM/g, MONTH_SHORT[parseInt(MM, 10) - 1])
+        .replace(/MMM/g, monthName(date, months))
         .replace(/MM/g, MM)
         .replace(/dd/g, dd)
         .replace(/d/g, String(parseInt(dd, 10)));
@@ -138,8 +141,9 @@ function namedOrder(format: string): { monthFirst: boolean; yearJoin: string } {
     return { monthFirst, yearJoin: monthFirst ? ', ' : ' ' };
 }
 
-function monthName(date: string): string {
-    return MONTH_SHORT[parseInt(date.slice(5, 7), 10) - 1]!;
+function monthName(date: string, months?: readonly string[]): string {
+    const i = parseInt(date.slice(5, 7), 10) - 1;
+    return months?.length === 12 ? months[i]! : MONTH_SHORT[i]!;
 }
 
 function dayOf(date: string): number {
@@ -165,14 +169,15 @@ function periodWords(value: PeriodValue, profile: PeriodProfile, to: string, spa
         return sameDay ? `${d(startDate)}, ${t(startTime)}${to}${t(endTime)}` : `${d(startDate)}, ${t(startTime)}${join}${d(last)}, ${t(endTime)}`;
     }
     const { monthFirst, yearJoin } = namedOrder(format);
-    const dm = (date: string): string => (monthFirst ? `${monthName(date)} ${dayOf(date)}` : `${dayOf(date)} ${monthName(date)}`);
+    const mn = (date: string): string => monthName(date, profile.words?.months);
+    const dm = (date: string): string => (monthFirst ? `${mn(date)} ${dayOf(date)}` : `${dayOf(date)} ${mn(date)}`);
     const y = (date: string): string => date.slice(0, 4);
     const sameYear = y(startDate) === y(last);
     if (value.allDay) {
         if (sameDay) return `${dm(startDate)}${yearJoin}${y(startDate)}`;
         if (sameYear && startDate.slice(5, 7) === last.slice(5, 7)) {
             const days = `${dayOf(startDate)}${to}${dayOf(last)}`;
-            return monthFirst ? `${monthName(startDate)} ${days}${yearJoin}${y(last)}` : `${days} ${monthName(startDate)}${yearJoin}${y(last)}`;
+            return monthFirst ? `${mn(startDate)} ${days}${yearJoin}${y(last)}` : `${days} ${mn(startDate)}${yearJoin}${y(last)}`;
         }
         return sameYear
             ? `${dm(startDate)}${span}${dm(last)}${yearJoin}${y(last)}`
@@ -278,6 +283,25 @@ function focused(state: PickerState, date: string): PickerState {
     return { ...state, focus: date, month: date.slice(0, 7), hover: state.choosingEnd ? date : state.hover };
 }
 
+function minutesOf(time: string): number {
+    return parseInt(time.slice(0, 2), 10) * 60 + parseInt(time.slice(3, 5), 10);
+}
+
+/**
+ * The start moved to `time`, the end moved by the same amount so the period keeps its length (into the next day when
+ * it crosses midnight). Only when the period stood, timed, with a valid end: otherwise the start alone moves.
+ */
+function movedStart(state: PickerState, time: string): PickerState {
+    const valid = !state.allDay && state.start !== '' && state.end !== '' && state.endRefusal === null && state.startRefusal === null;
+    const length = (Date.parse(`${state.end}T00:00:00Z`) - Date.parse(`${state.start}T00:00:00Z`)) / 60000
+        + minutesOf(state.endTime) - minutesOf(state.startTime);
+    if (!valid || !(length >= 0)) return { ...state, startTime: time };
+    const endAt = minutesOf(time) + length;
+    const days = Math.floor(endAt / 1440), rest = endAt - days * 1440;
+    const endTime = `${String(Math.floor(rest / 60)).padStart(2, '0')}:${String(rest % 60).padStart(2, '0')}`;
+    return { ...state, startTime: time, end: addDays(state.start, days), endTime };
+}
+
 /** The picker after one event. A first day chosen, then a last (an earlier one swaps them). */
 export function pickerReduce(state: PickerState, event: PickerEvent): PickerState {
     switch (event.type) {
@@ -319,7 +343,7 @@ export function pickerReduce(state: PickerState, event: PickerEvent): PickerStat
         case 'time': {
             const parsed = parseTime(event.raw);
             const refusal = parsed === null || parsed === '' ? `${NOT_A_TIME} ${event.raw.trim()}` : null;
-            if (event.side === 'start') return refusal ? { ...state, startRefusal: refusal } : { ...state, startTime: parsed!, startRefusal: null };
+            if (event.side === 'start') return refusal ? { ...state, startRefusal: refusal } : { ...movedStart(state, parsed!), startRefusal: null };
             return refusal ? { ...state, endRefusal: refusal } : { ...state, endTime: parsed!, endRefusal: null };
         }
     }

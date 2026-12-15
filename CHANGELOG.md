@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **A moved start time keeps the period's length**: the end moves by the same amount (10:00-11:00, start moved to
+  15:30, gives 15:30-16:30), into the next day when it crosses midnight. Only when the period stood, timed; an end
+  chosen itself never moves, and pressing days on the calendar is unchanged.
+- **Month names in the person's language**: `PeriodProfile.words.months`, the twelve short names (January first), used
+  by the field's text, its spoken label and `formatDate`; English when none are given.
+
 ## 0.1.0-alpha.17 - 2026-12-14
 
 - **A numeric date profile joins the two ends with the word `to`**: both ends whole, in the profile's format, joined by

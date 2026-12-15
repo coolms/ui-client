@@ -85,6 +85,35 @@ describe('the period picker', () => {
         expect([s.start, s.end]).toEqual(['2026-11-18', '2026-11-20']);
     });
 
+    it('a first day pressed starts a new range on it, whatever the length was', () => {
+        const two = openPicker({ start: '2026-11-09T10:00:00', end: '2026-11-10T11:00:00', allDay: false });
+        const s = pickerReduce(two, { type: 'day', date: '2026-11-20' });
+        expect([s.start, s.end, s.choosingEnd]).toEqual(['2026-11-20', '2026-11-20', true]);
+    });
+
+    it('moves the end with a moved start time, keeping the length, into the next day past midnight', () => {
+        const later = pickerReduce(open(), { type: 'time', side: 'start', raw: '15:30' });
+        expect(pickerResult(later)).toEqual({ kind: 'value', value: { start: '2026-11-09T15:30:00', end: '2026-11-09T16:30:00', allDay: false } });
+        const earlier = pickerReduce(open(), { type: 'time', side: 'start', raw: '08:15' });
+        expect([earlier.start, earlier.end, earlier.endTime]).toEqual(['2026-11-09', '2026-11-09', '09:15']);
+        const late = pickerReduce(open(), { type: 'time', side: 'start', raw: '23:30' });
+        expect([late.end, late.endTime]).toEqual(['2026-11-10', '00:30']);
+        const spans = openPicker({ start: '2026-11-09T10:00:00', end: '2026-11-11T09:00:00', allDay: false });
+        const moved = pickerReduce(spans, { type: 'time', side: 'start', raw: '12:00' });
+        expect([moved.end, moved.endTime]).toEqual(['2026-11-11', '11:00']);
+    });
+
+    it('moves the start alone when the period did not stand, and never moves an end chosen itself', () => {
+        const early = pickerReduce(open(), { type: 'time', side: 'end', raw: '09:00' });
+        const s = pickerReduce(early, { type: 'time', side: 'start', raw: '08:00' });
+        expect([s.startTime, s.end, s.endTime]).toEqual(['08:00', '2026-11-09', '09:00']);
+        const end = pickerReduce(open(), { type: 'time', side: 'end', raw: '12:00' });
+        expect([end.startTime, end.endTime]).toEqual(['10:00', '12:00']);
+        const day = openPicker({ start: '2026-11-09', end: '2026-11-11', allDay: true });
+        const kept = pickerReduce(day, { type: 'time', side: 'start', raw: '23:00' });
+        expect([kept.start, kept.end]).toEqual(['2026-11-09', '2026-11-11']);
+    });
+
     it('gives the value back unchanged when nothing was changed', () => {
         const value: PeriodValue = { start: '2026-11-09T10:00:00', end: '2026-11-09T11:00:00', allDay: false };
         expect(pickerResult(openPicker(value))).toEqual({ kind: 'value', value });
@@ -157,6 +186,18 @@ describe('the period picker', () => {
         s = pickerReduce(s, { type: 'key', key: 'Enter' });
         expect([s.start, s.end]).toEqual(['2026-12-22', '2026-12-23']);
         expect(pickerMonth(s, '2026-12-01').flat().find(d => d.focused)!.date).toBe('2026-12-23');
+    });
+});
+
+describe("the month names in the person's language", () => {
+    const DE = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+    it('names the months in the words given, English when none or not twelve', () => {
+        const de: PeriodProfile = { ...NAMED, words: { to: 'bis', months: DE } };
+        expect(periodText({ start: '2026-03-09', end: '2026-03-11', allDay: true }, de)).toBe('9-11 März 2026');
+        expect(periodText({ start: '2026-10-30', end: '2026-12-02', allDay: true }, de)).toBe('30 Okt. → 2 Dez. 2026');
+        expect(periodLabel({ start: '2026-12-09T10:00:00', end: '2026-12-09T11:00:00', allDay: false }, de)).toBe('9 Dez., 10:00 bis 11:00');
+        expect(formatDate('2026-05-01', 'd MMM yyyy', DE)).toBe('1 Mai 2026');
+        expect(periodText({ start: '2026-03-09', end: '2026-03-11', allDay: true }, { ...NAMED, words: { months: ['x'] } })).toBe('9-11 Mar 2026');
     });
 });
 
