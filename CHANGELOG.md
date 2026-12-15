@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.18 - 2026-12-14
 
 - **A moved start time keeps the period's length**: the end moves by the same amount (10:00-11:00, start moved to
   15:30, gives 15:30-16:30), into the next day when it crosses midnight. Only when the period stood, timed; an end
