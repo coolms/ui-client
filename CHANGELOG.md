@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-alpha.22 - 2026-12-15
+
+- **A picture fits whole**: the zoom's `Fit` is 'width' (the default, unchanged: a page fills the box's width) or
+  'whole' (a picture: all of it in the box, never enlarged past its own size). `openZoom` takes it and `resize`
+  keeps it. For 'whole' the largest scale counts from the picture's own size where it is shown smaller, and a double
+  tap goes to at least its own size.
+- **A host's zoom step**: `zoomTo(state, scale, at?)` sets the scale between the fit and the largest, about the box's
+  centre unless a point is given (a viewer bar's zoom in, zoom out, actual size, fit width).
+
 ## 0.1.0-alpha.21 - 2026-12-15
 
 - **The zoom of a viewer's content**: `openZoom` (fit-to-width; a page taller than the box at its top, a shorter one
