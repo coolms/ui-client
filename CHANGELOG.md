@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The kinds a host offers for creating**: `kindsThatOpen(kinds, hasEditor)` keeps the kinds whose editor, as the
+  server names it (`opensWith.editor`: `word`, `spreadsheet`, `code`, `image` today), the host has, in the server's
+  order; a kind naming no editor, or one the host lacks, is left out, so a file made there opens there.
+
 ## 0.1.0-alpha.19 - 2026-12-14
 
 - **Drag and drop in the dual listbox**: `dragged` says which rows a drag carries (the selection when the grabbed row

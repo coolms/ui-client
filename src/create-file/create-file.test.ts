@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    kindsThatOpen,
     chooseFormat,
     chooseKind,
     createFileDialog,
@@ -111,3 +112,20 @@ describe('creating a file in a folder', () => {
         expect(createRequest(createFileDialog('/f', [DOCUMENT]))).toBeNull();
     });
 });
+
+describe('the kinds a host offers: only those that open where they are made', () => {
+    const kind = (id: string, editor: string | null, viewer: string | null = null) => ({ kind: id, opensWith: { editor, viewer } });
+    const server = [kind('document.word', 'word'), kind('document.spreadsheet', 'spreadsheet'), kind('text', 'code'), kind('image', 'image'), kind('document.presentation', null, 'pptx')];
+
+    it("keeps every kind whose editor the host has, in the server's order", () => {
+        const admin = new Set(['word', 'spreadsheet', 'code', 'image']);
+        expect(kindsThatOpen(server, (e) => admin.has(e)).map((k) => k.kind)).toEqual(['document.word', 'document.spreadsheet', 'text', 'image']);
+    });
+
+    it('leaves out a kind whose editor the host lacks, and one with only a viewer', () => {
+        expect(kindsThatOpen(server, (e) => e === 'spreadsheet').map((k) => k.kind)).toEqual(['document.spreadsheet']);
+        expect(kindsThatOpen(server, () => false)).toEqual([]);
+        expect(kindsThatOpen([kind('document.presentation', null, 'pptx')], () => true)).toEqual([]);
+    });
+});
+

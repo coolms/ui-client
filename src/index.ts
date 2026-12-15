@@ -74,6 +74,7 @@ export {
     createFileDialog,
     createReady,
     createRequest,
+    kindsThatOpen,
     NAME_MAX,
     nameProblem,
     offersCreate,

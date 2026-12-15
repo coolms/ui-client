@@ -182,3 +182,19 @@ function withoutKnownExtension(typed: string, kind: CreatableKind | null): strin
     }
     return took ? name : typed;
 }
+
+/**
+ * The kinds a host offers for creating: those whose editor, as the server names it (`opensWith.editor`: today
+ * `word`, `spreadsheet`, `code`, `image`), the host has. A file made there then opens there. A kind naming no editor
+ * (only a viewer) or one the host does not have is left out; the server's order is kept.
+ */
+export function kindsThatOpen<K extends Pick<CreatableKind, 'opensWith'>>(
+    kinds: ReadonlyArray<K>,
+    hasEditor: (editor: string) => boolean,
+): K[] {
+    return kinds.filter((k) => {
+        const editor = k.opensWith?.editor ?? null;
+        return editor !== null && hasEditor(editor);
+    });
+}
+
