@@ -3,6 +3,7 @@ import {
     createDualListbox,
     dragged,
     drop,
+    reorder,
     key,
     moveAll,
     moveOne,
@@ -220,6 +221,50 @@ describe('a dual listbox: drag and drop', () => {
             expect(ids(visible(s, 'chosen'))).toEqual(['users', 'content']);
             expect(chosenIds(drop(s, 'chosen', ['content'], 'chosen', 'users').state)).toEqual(['mail', 'content', 'users']);
         });
+    });
+});
+
+describe('a dual listbox: reordering without a drag (keyboard, screen reader, one finger)', () => {
+    const ordered = (): ReturnType<typeof createDualListbox> => createDualListbox(ITEMS, ['mail', 'users', 'content', 'elodie'], { orderable: true });
+    const select = (s: ReturnType<typeof createDualListbox>, ...picked: string[]): ReturnType<typeof createDualListbox> =>
+        picked.reduce((acc, id, i) => pick(acc, 'chosen', id, { toggle: i > 0 }), s);
+
+    it('moves the selection one place up or down, and says it reordered', () => {
+        const up = reorder(select(ordered(), 'content'), 'up');
+        expect(chosenIds(up.state)).toEqual(['mail', 'content', 'users', 'elodie']);
+        expect(up.event).toEqual({ moved: ['content'], to: 'chosen', reordered: true });
+        expect(chosenIds(reorder(select(ordered(), 'users'), 'down').state)).toEqual(['mail', 'content', 'users', 'elodie']);
+    });
+
+    it('changes nothing at the top or the bottom, with nothing selected, or when not orderable', () => {
+        expect(reorder(select(ordered(), 'mail'), 'up').event).toBeNull();
+        expect(reorder(select(ordered(), 'elodie'), 'down').event).toBeNull();
+        expect(reorder(ordered(), 'first').event).toBeNull();
+        const plain = select(createDualListbox(ITEMS, ['mail', 'users']), 'mail');
+        expect(reorder(plain, 'down')).toEqual({ state: plain, event: null });
+    });
+
+    it('moves a two-row selection together, keeping its own order, by a place or to an end', () => {
+        const two = select(ordered(), 'users', 'elodie');
+        expect(chosenIds(reorder(two, 'up').state)).toEqual(['users', 'mail', 'elodie', 'content']);
+        expect(chosenIds(reorder(two, 'first').state)).toEqual(['users', 'elodie', 'mail', 'content']);
+        expect(chosenIds(reorder(select(ordered(), 'mail', 'users'), 'last').state)).toEqual(['content', 'elodie', 'mail', 'users']);
+    });
+
+    it('never moves a fixed row, nor moves the selection past one', () => {
+        const fenced = createDualListbox(ITEMS, ['mail', 'admin', 'users', 'content'], { orderable: true });
+        expect(reorder(select(fenced, 'users'), 'up').event).toBeNull();
+        expect(chosenIds(reorder(select(fenced, 'content'), 'first').state)).toEqual(['mail', 'admin', 'content', 'users']);
+        expect(chosenIds(reorder(select(fenced, 'mail'), 'last').state)).toEqual(['mail', 'admin', 'users', 'content']);
+        expect(reorder(select(fenced, 'admin'), 'down').event).toBeNull();
+    });
+
+    it('answers Alt with the arrows, Home and End on an orderable chosen side; elsewhere leaves them to the page', () => {
+        const step = key(select(ordered(), 'content'), 'chosen', { key: 'ArrowUp', alt: true });
+        expect([step.handled, chosenIds(step.state)]).toEqual([true, ['mail', 'content', 'users', 'elodie']]);
+        expect(chosenIds(key(select(ordered(), 'elodie'), 'chosen', { key: 'Home', alt: true }).state)[0]).toBe('elodie');
+        expect(key(ordered(), 'available', { key: 'ArrowUp', alt: true }).handled).toBe(false);
+        expect(key(select(createDualListbox(ITEMS, ['mail']), 'mail'), 'chosen', { key: 'ArrowDown', alt: true }).handled).toBe(false);
     });
 });
 

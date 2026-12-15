@@ -227,6 +227,7 @@ export interface KeyInput {
     readonly shift?: boolean;
     /** Ctrl, or Cmd on a Mac. */
     readonly mod?: boolean;
+    readonly alt?: boolean;
 }
 
 /**
@@ -237,6 +238,8 @@ export interface KeyInput {
  *   Enter                the selection, or the item under the keyboard, to the other side
  *   Delete, Backspace    on the chosen side, as Enter: back to the available side
  *   Ctrl+A               every item shown selected
+ *   Alt+ArrowUp/Down     on an orderable chosen side, the selection one place up or down
+ *   Alt+Home/End         on an orderable chosen side, the selection first or last
  */
 export function key(state: DualListboxState, side: Side, input: KeyInput): Step & { readonly handled: boolean } {
     const shown = visible(state, side);
@@ -248,6 +251,11 @@ export function key(state: DualListboxState, side: Side, input: KeyInput): Step 
         if (input.shift === true) return pick(withSide(state, side, { ...s, anchor: s.anchor ?? s.active ?? target.id }), side, target.id, { range: true });
         return withSide(state, side, { ...s, active: target.id, anchor: target.id });
     };
+    if (input.alt === true) {
+        const where = ({ ArrowUp: 'up', ArrowDown: 'down', Home: 'first', End: 'last' } as const)[input.key as 'ArrowUp'];
+        if (where === undefined || side !== 'chosen' || !state.orderable) return { state, event: null, handled: false };
+        return { ...reorder(state, where), handled: true };
+    }
     switch (input.key) {
         case 'ArrowDown': return { state: go(at < 0 ? 0 : at + 1), event: null, handled: true };
         case 'ArrowUp': return { state: go(at < 0 ? 0 : at - 1), event: null, handled: true };
@@ -307,3 +315,43 @@ export function drop(state: DualListboxState, from: Side, ids: readonly string[]
     const next = withSide({ ...state, order }, 'chosen', { ...state.chosenSide, selected: new Set(carried), anchor: carried[0], active: carried[0] });
     return { state: next, event: { moved: carried, to: 'chosen', reordered: true } };
 }
+
+/**
+ * The chosen side's selection moved within an orderable chosen list: each selected row one place up or down (the
+ * gaps between them kept), or all of them first or last, together; never past a fixed row. The same as a drop, for a keyboard, a screen reader or one finger; on a
+ * list that is not orderable, or with nothing selected, nothing changes.
+ */
+export function reorder(state: DualListboxState, where: 'up' | 'down' | 'first' | 'last'): Step {
+    if (!state.orderable) return { state, event: null };
+    const picked = new Set(movable(state, 'chosen').map((i) => i.id));
+    const ids = state.order.filter((id) => picked.has(id));
+    if (ids.length === 0) return { state, event: null };
+    const rest = state.order.filter((id) => !picked.has(id));
+    const fixed = new Set(state.items.filter((i) => i.fixed === true).map((i) => i.id));
+    const first = state.order.indexOf(ids[0]), last = state.order.indexOf(ids[ids.length - 1]);
+    // A fixed row stays where it is: the selection never moves past one.
+    const fenceUp = state.order.slice(0, first).reverse().find((id) => fixed.has(id));
+    const fenceDown = state.order.slice(last + 1).find((id) => fixed.has(id));
+    let before: string | null;
+    if (where === 'first') before = fenceUp === undefined ? (rest[0] ?? null) : (rest[rest.indexOf(fenceUp) + 1] ?? null);
+    else if (where === 'last') before = fenceDown ?? null;
+    else {
+        // One place each, the gaps between selected rows kept; nothing moves when the leading row cannot.
+        const order = [...state.order];
+        const step = where === 'up' ? -1 : 1;
+        const lead = where === 'up' ? first : last;
+        const blocker = order[lead + step];
+        if (blocker === undefined || fixed.has(blocker)) return { state, event: null };
+        const at = (i: number): number => (where === 'up' ? i : order.length - 1 - i);
+        for (let k = 0; k < order.length; k++) {
+            const i = at(k), j = i + step;
+            if (picked.has(order[i]) && j >= 0 && j < order.length && !fixed.has(order[j])) {
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+        }
+        const next = withSide({ ...state, order }, 'chosen', { ...state.chosenSide });
+        return { state: next, event: { moved: ids, to: 'chosen', reordered: true } };
+    }
+    return drop(state, 'chosen', ids, 'chosen', before);
+}
+

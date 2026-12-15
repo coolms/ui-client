@@ -11,6 +11,7 @@ export {
     dragged,
     drop,
     pick,
+    reorder,
     selectAll,
     setSearch,
     sideOf,
