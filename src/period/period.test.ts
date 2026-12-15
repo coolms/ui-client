@@ -111,6 +111,14 @@ describe('the period picker', () => {
         expect([next.month, next.focus]).toEqual(['2026-12', '2026-12-09']);
         expect(pickerReduce(next, { type: 'key', key: 'ArrowDown' }).month).toBe('2026-12');
         expect(pickerReduce(open(), { type: 'month', delta: 2 }).month).toBe('2027-01');
+        // A day of the month either side clicked (30 Nov while December is shown): the next month shows January
+        // with the keyboard on 30 Jan, together.
+        let edge = pickerReduce(open(), { type: 'month', delta: 1 });
+        edge = pickerReduce(edge, { type: 'day', date: '2026-11-30' });
+        edge = { ...edge, month: '2026-12' };
+        const after = pickerReduce(edge, { type: 'month', delta: 1 });
+        expect([after.month, after.focus]).toEqual(['2027-01', '2027-01-30']);
+        expect(pickerReduce(after, { type: 'month', delta: 1 }).focus).toBe('2027-02-28');
         expect(pickerReduce(open(), { type: 'month', delta: -11 }).month).toBe('2025-12');
     });
 
