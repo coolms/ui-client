@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.16 - 2026-12-14
 
 - **The period picker keeps the month and the keyboard together**: a month moved puts the keyboard on the same day of
   the month now shown (its last when shorter), even after a day of the month either side was chosen.
