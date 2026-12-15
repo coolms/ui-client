@@ -204,6 +204,7 @@ export {
     periodParts,
     periodText,
     pickerMonth,
+    pickerOffered,
     pickerReduce,
     pickerResult,
     todayIn,

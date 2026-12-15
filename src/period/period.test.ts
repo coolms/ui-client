@@ -9,6 +9,7 @@ import {
     periodLabel,
     periodText,
     pickerMonth,
+    pickerOffered,
     pickerReduce,
     pickerResult,
     todayIn,
@@ -228,3 +229,37 @@ describe("the period in the profile's order", () => {
     });
 });
 
+describe('a picker that offers only some days', () => {
+    // A daily series from 2026-12-15 whose occurrences in December the host was told: the 15th to the 31st.
+    const december = new Set(Array.from({ length: 17 }, (_, i) => `2026-12-${String(15 + i).padStart(2, '0')}`));
+    const empty: PeriodValue = { start: '', end: '', allDay: true };
+
+    it('marks the days offered, and every day when it is told none', () => {
+        const days = pickerMonth(openPicker(empty, '2026-12-15', december), '2026-12-15').flat();
+        expect(days.find((d) => d.date === '2026-12-14')!.offered).toBe(false);
+        expect(days.find((d) => d.date === '2026-12-15')!.offered).toBe(true);
+        expect(days.find((d) => d.date === '2026-12-31')!.offered).toBe(true);
+        expect(pickerMonth(openPicker(empty, '2026-12-15'), '2026-12-15').flat().every((d) => d.offered)).toBe(true);
+    });
+
+    it('refuses a day not offered, by a press or the keyboard, and takes one that is', () => {
+        const open = openPicker(empty, '2026-12-15', december);
+        const pressed = pickerReduce(open, { type: 'day', date: '2026-12-10' });
+        expect(pressed.start).toBe('');
+        expect(pressed.focus).toBe('2026-12-10');
+        const keyed = pickerReduce(pressed, { type: 'key', key: 'Enter' });
+        expect(keyed.start).toBe('');
+        const taken = pickerReduce(open, { type: 'day', date: '2026-12-20' });
+        expect(taken.start).toBe('2026-12-20');
+    });
+
+    it('takes the days of another month once the host is told them', () => {
+        const january = pickerReduce(openPicker(empty, '2026-12-15', december), { type: 'month', delta: 1 });
+        // Until the host is told January's days, none of January is offered.
+        expect(pickerMonth(january, '2026-12-15').flat().filter((d) => d.inMonth).some((d) => d.offered)).toBe(false);
+        const told = pickerOffered(january, new Set(['2027-01-05']));
+        expect(pickerMonth(told, '2026-12-15').flat().filter((d) => d.offered).map((d) => d.date)).toEqual(['2027-01-05']);
+        expect(pickerReduce(told, { type: 'day', date: '2027-01-05' }).start).toBe('2027-01-05');
+        expect(pickerOffered(told, null).offered).toBeNull();
+    });
+});

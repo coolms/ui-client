@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A picker that offers only some days**: `openPicker(value, opensOn, offered)` takes the days that may be chosen (a
+  series' occurrences in the month shown, as the server answers them, for a date it skips), and `pickerOffered` gives
+  it another month's days. `PickerDay.offered` marks them; a press or Enter on another day does not choose it. With
+  none given every day is offered, as before. The core decides no occurrence itself: the host draws what it is told.
 - **An empty date picker opens on a day that means something**: `openPicker(value, opensOn)` opens a picker with no
   date chosen on `opensOn` (an event's start, else today in the person's zone), never on January 1970; with neither,
   on today as the device has it. A date already chosen still opens where it is.
