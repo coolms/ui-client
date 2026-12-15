@@ -8,13 +8,17 @@ export {
     moveOne,
     moveSelected,
     movable,
+    dragged,
+    drop,
     pick,
+    reorder,
     selectAll,
     setSearch,
     sideOf,
     visible,
 } from './dual-listbox/dual-listbox.js';
 export type {
+    DualListboxOptions,
     DualListboxState,
     KeyInput,
     ListboxItem,
