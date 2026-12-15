@@ -231,6 +231,11 @@ export interface PickerState {
     /** What was refused at each end, kept until that end is put right. */
     readonly startRefusal: string | null;
     readonly endRefusal: string | null;
+    /**
+     * The days that may be chosen, as the host was told them (a series' occurrences in the month shown, for a date it
+     * skips); null when any day may.
+     */
+    readonly offered: ReadonlySet<string> | null;
 }
 
 export type PickerEvent =
@@ -244,11 +249,11 @@ export type PickerEvent =
     | { readonly type: 'key'; readonly key: string };
 
 /**
- * The picker opened on a value: its month, its days and times. With no value chosen it opens on `opensOn` (the day the
+ * The picker opened on a value: its month, its days and times, and the days it offers (any when none are given). With no value chosen it opens on `opensOn` (the day the
  * host knows: an event's start, else today in the person's zone, see todayIn), never on a day zero; with neither,
  * on today as this device has it.
  */
-export function openPicker(value: PeriodValue, opensOn?: string | null): PickerState {
+export function openPicker(value: PeriodValue, opensOn?: string | null, offered?: ReadonlySet<string> | null): PickerState {
     const { startDate, startTime, endDate, endTime } = periodParts(value);
     const shown = startDate || (opensOn && /^\d{4}-\d{2}-\d{2}$/.test(opensOn) ? opensOn : todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone, new Date()));
     return {
@@ -263,6 +268,7 @@ export function openPicker(value: PeriodValue, opensOn?: string | null): PickerS
         focus: shown,
         startRefusal: null,
         endRefusal: null,
+        offered: offered ?? null,
     };
 }
 
@@ -307,10 +313,20 @@ function movedStart(state: PickerState, time: string): PickerState {
     return { ...state, startTime: time, end: addDays(state.start, days), endTime };
 }
 
+/**
+ * The picker told the days it offers, as the host has just been told them (on opening, and again for each month shown):
+ * null offers every day.
+ */
+export function pickerOffered(state: PickerState, offered: ReadonlySet<string> | null): PickerState {
+    return { ...state, offered };
+}
+
 /** The picker after one event. A first day chosen, then a last (an earlier one swaps them). */
 export function pickerReduce(state: PickerState, event: PickerEvent): PickerState {
     switch (event.type) {
         case 'day':
+            // A day not offered (not one of the series' days) is not chosen; the keyboard goes to it and stays.
+            if (state.offered !== null && !state.offered.has(event.date)) return { ...state, focus: event.date, month: event.date.slice(0, 7) };
             if (!state.choosingEnd) return { ...state, start: event.date, end: event.date, focus: event.date, choosingEnd: true };
             return event.date < state.start
                 ? { ...state, start: event.date, end: state.start, focus: event.date, choosingEnd: false, hover: null }
@@ -375,6 +391,8 @@ export interface PickerDay {
     readonly focused: boolean;
     /** Its place in the chosen period (the hovered one while the last day is being chosen). */
     readonly role: 'start' | 'end' | 'single' | 'inside' | null;
+    /** It may be chosen: always, unless the picker offers only some days (a series' occurrences), which it marks. */
+    readonly offered: boolean;
 }
 
 /** The month the picker draws: weeks from Monday, the days of the months either side filling them. */
@@ -392,7 +410,7 @@ export function pickerMonth(state: PickerState, today: string): readonly (readon
             const iso = date.toISOString().slice(0, 10);
             const role = lo === hi && iso === lo ? 'single'
                 : iso === lo ? 'start' : iso === hi ? 'end' : iso > lo && iso < hi ? 'inside' : null;
-            week.push({ date: iso, day: date.getUTCDate(), inMonth: date.getUTCMonth() === m, today: iso === today, focused: iso === state.focus, role: lo ? role : null });
+            week.push({ date: iso, day: date.getUTCDate(), inMonth: date.getUTCMonth() === m, today: iso === today, focused: iso === state.focus, role: lo ? role : null, offered: state.offered === null || state.offered.has(iso) });
         }
         weeks.push(week);
         if (w >= 3 && new Date(Date.UTC(y, m, 1 - offset + (w + 1) * 7)).getUTCMonth() !== m) break;
