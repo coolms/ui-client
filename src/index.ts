@@ -209,3 +209,5 @@ export {
     todayIn,
 } from './period/period.js';
 export type { PeriodProfile, PeriodValue, PickerDay, PickerEvent, PickerState } from './period/period.js';
+export { DOUBLE_TAP_ZOOM, MAX_ZOOM, doubleTap, fitScale, isZoomed, openZoom, pan, pinch, resize, transform } from './zoom/zoom.js';
+export type { Point, Size, ZoomState } from './zoom/zoom.js';
