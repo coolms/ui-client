@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-alpha.21 - 2026-12-15
+
+- **The zoom of a viewer's content**: `openZoom` (fit-to-width; a page taller than the box at its top, a shorter one
+  centred), `pinch` about the point between the fingers, `pan`, `doubleTap` (fit-to-width and twice fit at the tapped
+  point), `resize` (the content point at the box's centre kept, the zoom kept as a multiple of fit) and `transform`
+  for a host to draw. The content never leaves its box where larger and sits centred where smaller; a box not yet laid
+  out (width 0) holds scale 1 and a resize from it opens at fit. No rotation, no DOM.
+
 ## 0.1.0-alpha.20 - 2026-12-14
 
 - **The kinds a host offers for creating**: `kindsThatOpen(kinds, hasEditor)` keeps the kinds whose editor, as the
