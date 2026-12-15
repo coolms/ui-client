@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **An empty date picker opens on a day that means something**: `openPicker(value, opensOn)` opens a picker with no
+  date chosen on `opensOn` (an event's start, else today in the person's zone), never on January 1970; with neither,
+  on today as the device has it. A date already chosen still opens where it is.
+
 ## 0.1.0-alpha.22 - 2026-12-15
 
 - **A picture fits whole**: the zoom's `Fit` is 'width' (the default, unchanged: a page fills the box's width) or
