@@ -83,4 +83,23 @@ describe('the zoom of a viewer\'s content', () => {
     it('has no rotation: what it hands a host is a scale and a move', () => {
         expect(Object.keys(transform(openZoom(BOX, PAGE))).sort()).toEqual(['scale', 'x', 'y']);
     });
+
+    it('a box not yet laid out (width 0) holds scale 1 at the corner, and gestures change nothing, never NaN', () => {
+        const z = openZoom({ width: 0, height: 0 }, PAGE);
+        expect(transform(z)).toEqual({ scale: 1, x: 0, y: 0 });
+        expect(pinch(z, 2, { x: 10, y: 10 })).toEqual(z);
+        expect(doubleTap(z, { x: 10, y: 10 })).toEqual(z);
+        expect(transform(pan(z, 30, 30))).toEqual({ scale: 1, x: 0, y: 0 });
+    });
+
+    it('a resize from a box not yet laid out opens at fit-to-width of the real box', () => {
+        const z = resize(openZoom({ width: 0, height: 0 }, PAGE), BOX);
+        expect(transform(z)).toEqual(transform(openZoom(BOX, PAGE)));
+        expect(Number.isNaN(z.scale) || Number.isNaN(z.x) || Number.isNaN(z.y)).toBe(false);
+    });
+
+    it('never takes a largest scale below fit-to-width', () => {
+        expect(openZoom(BOX, PAGE, 0.5).maxZoom).toBe(1);
+        expect(pinch(openZoom(BOX, PAGE, 0.5), 3, { x: 0, y: 0 }).scale).toBe(0.5);
+    });
 });

@@ -35,9 +35,17 @@ export const MAX_ZOOM = 4;
 
 const EPSILON = 1e-6;
 
-/** The scale at which the content's width fills the box's. */
+/**
+ * Whether the box and the content have their sizes yet: a viewer meets a box of width 0 before it is laid out. Until
+ * then the zoom keeps scale 1 at the corner and a gesture changes nothing.
+ */
+export function laidOut(state: Pick<ZoomState, 'box' | 'content'>): boolean {
+    return state.box.width > 0 && state.box.height >= 0 && state.content.width > 0 && state.content.height >= 0;
+}
+
+/** The scale at which the content's width fills the box's; 1 until both are laid out. */
 export function fitScale(state: Pick<ZoomState, 'box' | 'content'>): number {
-    return state.content.width > 0 ? state.box.width / state.content.width : 1;
+    return laidOut(state) ? state.box.width / state.content.width : 1;
 }
 
 /** Whether the content is zoomed in past fit-to-width. */
@@ -53,6 +61,7 @@ function placed(offset: number, contentLength: number, boxLength: number): numbe
 
 /** The state with its scale between fit-to-width and the largest, and the content placed inside its box. */
 function clamped(state: ZoomState): ZoomState {
+    if (!laidOut(state)) return { ...state, scale: 1, x: 0, y: 0 };
     const fit = fitScale(state);
     const scale = Math.min(fit * state.maxZoom, Math.max(fit, state.scale));
     return {
@@ -65,6 +74,7 @@ function clamped(state: ZoomState): ZoomState {
 
 /** The scale changed to `scale`, the content point under `at` kept under it as far as the bounds allow. */
 function scaledAbout(state: ZoomState, scale: number, at: Point): ZoomState {
+    if (!laidOut(state)) return state;
     const fit = fitScale(state);
     const next = Math.min(fit * state.maxZoom, Math.max(fit, scale));
     const ratio = next / state.scale;
@@ -76,7 +86,8 @@ function scaledAbout(state: ZoomState, scale: number, at: Point): ZoomState {
  * is smaller than the box.
  */
 export function openZoom(box: Size, content: Size, maxZoom: number = MAX_ZOOM): ZoomState {
-    const state: ZoomState = { box, content, scale: 1, x: 0, y: 0, maxZoom };
+    // The largest scale is never below fit-to-width itself.
+    const state: ZoomState = { box, content, scale: 1, x: 0, y: 0, maxZoom: Number.isFinite(maxZoom) ? Math.max(1, maxZoom) : MAX_ZOOM };
     return clamped({ ...state, scale: fitScale(state) });
 }
 
@@ -105,6 +116,8 @@ export function doubleTap(state: ZoomState, at: Point): ZoomState {
  * the scale keeps its multiple of fit-to-width.
  */
 export function resize(state: ZoomState, box: Size): ZoomState {
+    // From a box not yet laid out there is no view to keep: the content opens at fit-to-width of the real box.
+    if (!laidOut(state)) return openZoom(box, state.content, state.maxZoom);
     const oldFit = fitScale(state);
     const zoom = state.scale / oldFit;
     const centre = { x: (state.box.width / 2 - state.x) / state.scale, y: (state.box.height / 2 - state.y) / state.scale };
