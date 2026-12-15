@@ -284,9 +284,12 @@ export function pickerReduce(state: PickerState, event: PickerEvent): PickerStat
         case 'hover':
             return { ...state, hover: event.date };
         case 'month': {
-            // The keyboard moves with the month shown, so the next key goes on from there.
-            const focus = addMonths(state.focus, event.delta);
-            return { ...state, month: shiftMonth(state.month, event.delta), focus, hover: state.choosingEnd ? focus : state.hover };
+            // The keyboard goes to the same day in the month now shown (its last when shorter), so the two stay
+            // together even when the focus was on a day of the month either side.
+            const month = shiftMonth(state.month, event.delta);
+            const lastDay = new Date(Date.UTC(parseInt(month.slice(0, 4), 10), parseInt(month.slice(5, 7), 10), 0)).getUTCDate();
+            const focus = `${month}-${String(Math.min(dayOf(state.focus), lastDay)).padStart(2, '0')}`;
+            return { ...state, month, focus, hover: state.choosingEnd ? focus : state.hover };
         }
         case 'allDay':
             return { ...state, allDay: event.on };
