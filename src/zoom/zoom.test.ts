@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { doubleTap, fitScale, isZoomed, openZoom, pan, pinch, resize, transform, type ZoomState } from './zoom.js';
+import { doubleTap, fitScale, isZoomed, openZoom, pan, pinch, resize, transform, zoomTo, type ZoomState } from './zoom.js';
 
 // A phone's box and an A4 page at 96 dpi: fit-to-width is 400 / 800 = 0.5.
 const BOX = { width: 400, height: 700 };
@@ -101,5 +101,62 @@ describe('the zoom of a viewer\'s content', () => {
     it('never takes a largest scale below fit-to-width', () => {
         expect(openZoom(BOX, PAGE, 0.5).maxZoom).toBe(1);
         expect(pinch(openZoom(BOX, PAGE, 0.5), 3, { x: 0, y: 0 }).scale).toBe(0.5);
+    });
+
+    describe('a picture, seen whole', () => {
+        // A tall photo larger than the box both ways: whole is 700 / 3000, below fit-to-width (400 / 1000).
+        const PHOTO = { width: 1000, height: 3000 };
+
+        it('opens with all of it in the box, centred, and never below that', () => {
+            const z = openZoom(BOX, PHOTO, 4, 'whole');
+            expect(z.scale).toBeCloseTo(700 / 3000);
+            expect(z.y).toBeCloseTo(0);
+            expect(z.x).toBeCloseTo((400 - 1000 * (700 / 3000)) / 2);
+            expect(isZoomed(z)).toBe(false);
+            expect(pinch(z, 0.5, { x: 200, y: 350 }).scale).toBeCloseTo(700 / 3000);
+        });
+
+        it('is never enlarged past its own size to fit, and goes to four times that size at most', () => {
+            const icon = openZoom(WIDE_BOX, SMALL, 4, 'whole');
+            expect(icon.scale).toBe(1);
+            expect(icon.x).toBe(250);
+            expect(icon.y).toBe(250);
+            // A large photo shown smaller still zooms to four times its own size.
+            const photo = openZoom(BOX, PHOTO, 4, 'whole');
+            expect(pinch(photo, 1000, { x: 0, y: 0 }).scale).toBe(4);
+        });
+
+        it('a double tap goes to its own size where that is past twice the fit, and back', () => {
+            const z = openZoom(BOX, PHOTO, 4, 'whole');
+            const tapped = doubleTap(z, { x: 200, y: 350 });
+            expect(tapped.scale).toBe(1);
+            expect(doubleTap(tapped, { x: 200, y: 350 }).scale).toBeCloseTo(700 / 3000);
+        });
+
+        it('keeps its fit across a resize', () => {
+            const z = resize(openZoom({ width: 0, height: 0 }, PHOTO, 4, 'whole'), BOX);
+            expect(z.fit).toBe('whole');
+            expect(z.scale).toBeCloseTo(700 / 3000);
+        });
+    });
+
+    it('a page keeps fit-to-width when no fit is given', () => {
+        expect(openZoom(BOX, PAGE).fit).toBe('width');
+        expect(fitScale({ box: BOX, content: PAGE })).toBe(0.5);
+    });
+
+    it('a host\'s zoom step sets the scale about the box\'s centre, within the fit and the largest', () => {
+        const z = openZoom(BOX, PAGE);
+        const centre = { x: 200, y: 350 };
+        const before = under(z, centre);
+        const stepped = zoomTo(z, 1);
+        expect(stepped.scale).toBe(1);
+        expect(under(stepped, centre).x).toBeCloseTo(before.x);
+        expect(under(stepped, centre).y).toBeCloseTo(before.y);
+        expect(zoomTo(z, 0.1).scale).toBe(0.5);
+        expect(zoomTo(z, 100).scale).toBe(2);
+        expect(zoomTo(z, 0)).toBe(z);
+        const at = { x: 0, y: 0 };
+        expect(under(zoomTo(z, 1, at), at).x).toBeCloseTo(under(z, at).x);
     });
 });
