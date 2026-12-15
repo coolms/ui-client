@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.20 - 2026-12-14
 
 - **The kinds a host offers for creating**: `kindsThatOpen(kinds, hasEditor)` keeps the kinds whose editor, as the
   server names it (`opensWith.editor`: `word`, `spreadsheet`, `code`, `image` today), the host has, in the server's
