@@ -243,11 +243,16 @@ export type PickerEvent =
     /** Arrows move a day or a week, PageUp/PageDown a month, Home/End to the week's ends; Enter or Space chooses. */
     | { readonly type: 'key'; readonly key: string };
 
-/** The picker opened on a value: its month, its days and times. */
-export function openPicker(value: PeriodValue): PickerState {
+/**
+ * The picker opened on a value: its month, its days and times. With no value chosen it opens on `opensOn` (the day the
+ * host knows: an event's start, else today in the person's zone, see todayIn), never on a day zero; with neither,
+ * on today as this device has it.
+ */
+export function openPicker(value: PeriodValue, opensOn?: string | null): PickerState {
     const { startDate, startTime, endDate, endTime } = periodParts(value);
+    const shown = startDate || (opensOn && /^\d{4}-\d{2}-\d{2}$/.test(opensOn) ? opensOn : todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone, new Date()));
     return {
-        month: (startDate || '1970-01-01').slice(0, 7),
+        month: shown.slice(0, 7),
         start: startDate,
         end: endDate || startDate,
         startTime: startTime || '09:00',
@@ -255,7 +260,7 @@ export function openPicker(value: PeriodValue): PickerState {
         allDay: value.allDay,
         choosingEnd: false,
         hover: null,
-        focus: startDate || '1970-01-01',
+        focus: shown,
         startRefusal: null,
         endRefusal: null,
     };

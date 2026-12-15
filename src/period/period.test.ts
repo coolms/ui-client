@@ -114,6 +114,18 @@ describe('the period picker', () => {
         expect([kept.start, kept.end]).toEqual(['2026-11-09', '2026-11-11']);
     });
 
+    it('opens an empty picker on the day it is given, never on 1970, and on today without one', () => {
+        const empty: PeriodValue = { start: '', end: '', allDay: false };
+        const onStart = openPicker(empty, '2026-12-15');
+        expect([onStart.month, onStart.focus]).toEqual(['2026-12', '2026-12-15']);
+        const bare = openPicker(empty);
+        expect(bare.month.startsWith('1970')).toBe(false);
+        expect(bare.month).toBe(todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone, new Date()).slice(0, 7));
+        expect(openPicker(empty, 'not a date').month.startsWith('1970')).toBe(false);
+        // A value chosen wins over the day given.
+        expect(openPicker({ start: '2027-03-02', end: '2027-03-02', allDay: true }, '2026-12-15').month).toBe('2027-03');
+    });
+
     it('gives the value back unchanged when nothing was changed', () => {
         const value: PeriodValue = { start: '2026-11-09T10:00:00', end: '2026-11-09T11:00:00', allDay: false };
         expect(pickerResult(openPicker(value))).toEqual({ kind: 'value', value });
