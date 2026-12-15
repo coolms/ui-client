@@ -9,7 +9,8 @@
   chosen list keeps the order given and the order the person sets, and `chosenIds` gives it back in that order. Off
   (the default), the chosen list follows the items' order as before, and a drop on its own side changes nothing.
 - **Reordering without a drag**: `reorder(state, 'up' | 'down' | 'first' | 'last')` moves the chosen side's selection
-  in an orderable list (each row one place, the gaps kept; or all to an end), never past a fixed row, with the same
+  in an orderable list (each row one place, the gaps kept; or all to an end), never past a fixed row (a drop on the
+  chosen side keeps the same fences, landing at a fixed row it would pass), with the same
   event as a drop; `key` answers Alt+ArrowUp/Down and Alt+Home/End on that side, so a keyboard, a screen reader or
   one finger can set the order a drag sets.
 

@@ -296,7 +296,8 @@ export function dragged(state: DualListboxState, side: Side, id: string): string
 /**
  * A drop: `ids` dragged from a side, let go on a side, the drop line before the row `before` (null: after the last).
  * To the other side, a move as the buttons make it, placed at the line when the chosen list is orderable. On the same
- * side, a new order only when the chosen list is orderable; otherwise nothing changes.
+ * side, a new order only when the chosen list is orderable, never past a fixed row (a drop beyond one lands at
+ * it); otherwise nothing changes.
  */
 export function drop(state: DualListboxState, from: Side, ids: readonly string[], to: Side, before: string | null): Step {
     const carried = ids.filter((id) => visible(state, from).some((i) => i.id === id && i.fixed !== true));
@@ -309,6 +310,18 @@ export function drop(state: DualListboxState, from: Side, ids: readonly string[]
     if (line !== null && moving.has(line)) {
         const after = state.order.slice(state.order.indexOf(line)).find((id) => !moving.has(id));
         line = after ?? null;
+    }
+    // A fixed row stays where it is: a drop beyond one lands at it, as reorder's first and last do.
+    const fixed = new Set(state.items.filter((i) => i.fixed === true).map((i) => i.id));
+    const first = state.order.indexOf(carried[0]), last = state.order.indexOf(carried[carried.length - 1]);
+    const fenceUp = state.order.slice(0, first).reverse().find((id) => fixed.has(id));
+    const fenceDown = state.order.slice(last + 1).find((id) => fixed.has(id));
+    const target = line === null ? state.order.length : state.order.indexOf(line);
+    if (fenceUp !== undefined && target <= state.order.indexOf(fenceUp)) {
+        const rest = state.order.filter((id) => !moving.has(id));
+        line = rest[rest.indexOf(fenceUp) + 1] ?? null;
+    } else if (fenceDown !== undefined && target > state.order.indexOf(fenceDown)) {
+        line = fenceDown;
     }
     const order = placed(state, state.chosen, carried, line);
     if (order.every((id, i) => id === state.order[i])) return { state, event: null };

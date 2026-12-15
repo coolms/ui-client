@@ -259,6 +259,14 @@ describe('a dual listbox: reordering without a drag (keyboard, screen reader, on
         expect(reorder(select(fenced, 'admin'), 'down').event).toBeNull();
     });
 
+    it('lets a drop reach no order the keys cannot: beyond a fixed row it lands at it, on either side', () => {
+        const fenced = createDualListbox(ITEMS, ['mail', 'admin', 'users', 'content'], { orderable: true });
+        expect(chosenIds(drop(fenced, 'chosen', ['content'], 'chosen', 'mail').state)).toEqual(['mail', 'admin', 'content', 'users']);
+        expect(chosenIds(drop(fenced, 'chosen', ['mail'], 'chosen', null).state)).toEqual(['mail', 'admin', 'users', 'content']);
+        expect(drop(fenced, 'chosen', ['mail'], 'chosen', 'content').event).toBeNull();
+        expect(chosenIds(drop(fenced, 'chosen', ['users'], 'chosen', null).state)).toEqual(['mail', 'admin', 'content', 'users']);
+    });
+
     it('answers Alt with the arrows, Home and End on an orderable chosen side; elsewhere leaves them to the page', () => {
         const step = key(select(ordered(), 'content'), 'chosen', { key: 'ArrowUp', alt: true });
         expect([step.handled, chosenIds(step.state)]).toEqual([true, ['mail', 'content', 'users', 'elodie']]);
