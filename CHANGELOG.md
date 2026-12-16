@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.23 - 2026-12-16
 
 - **A picker that offers only some days**: `openPicker(value, opensOn, offered)` takes the days that may be chosen (a
   series' occurrences in the month shown, as the server answers them, for a date it skips), and `pickerOffered` gives
