@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
     acceptsFrameMessage,
+    acceptsHostMessage,
     CANNOT_OPEN,
     changed,
     close,
     CONFLICT,
     DELETED,
     editorAddress,
+    fileFragment,
     guardsLeaving,
     NO_EDITOR,
     NO_FILE,
@@ -14,6 +16,8 @@ import {
     NOTHING_CHANGED,
     openEditor,
     parseEditorAddress,
+    parseFileFragment,
+    readEditorMessage,
     READ_ONLY,
     reloaded,
     resolveClose,
@@ -81,13 +85,13 @@ describe('the page address', () => {
         const read = parseEditorAddress(href, ORIGIN, BASE, EDITOR);
         expect(read).toEqual({
             kind: 'address',
-            address: { path: '/home/u/Offer.docx', dialog: true, returnTo: '/workspace/drive/' },
+            address: { path: '/home/u/Offer.docx', dialog: true, returnTo: '/workspace/drive/', mode: null },
         });
     });
 
     it('drops an unsafe return, keeping the file', () => {
         const read = parseEditorAddress('/workspace/edit/?path=/a.txt&return=//evil.test/', ORIGIN, BASE, EDITOR);
-        expect(read).toEqual({ kind: 'address', address: { path: '/a.txt', dialog: false, returnTo: null } });
+        expect(read).toEqual({ kind: 'address', address: { path: '/a.txt', dialog: false, returnTo: null, mode: null } });
     });
 
     it('an address naming no file is refused with one sentence', () => {
@@ -231,5 +235,70 @@ describe('a frame\'s message', () => {
         expect(acceptsFrameMessage({ ...ok, source: {} }, ORIGIN, frame)).toBeNull();
         expect(acceptsFrameMessage({ ...ok, data: { type: 'coolms.editor.closed', path: '/a.txt' } }, ORIGIN, frame)).toBeNull();
         expect(acceptsFrameMessage({ ...ok, data: 'closed' }, ORIGIN, frame)).toBeNull();
+    });
+
+    it('says the mode it is open in, and that the person stays; a mode of no known word is none', () => {
+        const from = (data: unknown) => acceptsFrameMessage({ origin: ORIGIN, source: frame, data }, ORIGIN, frame);
+        expect(from({ type: 'coolms.editor.mode', mode: 'view', extra: 1 })).toEqual({ type: 'coolms.editor.mode', mode: 'view' });
+        expect(from({ type: 'coolms.editor.mode', mode: 'refused' })).toBeNull();
+        expect(from({ type: 'coolms.editor.stays' })).toEqual({ type: 'coolms.editor.stays' });
+        // The host's own word is not one a frame says.
+        expect(from({ type: 'coolms.editor.leave' })).toBeNull();
+    });
+
+    it('the page leaves only at the word of the window that frames it, on its own origin', () => {
+        const host = {};
+        const leave = { origin: ORIGIN, source: host, data: { type: 'coolms.editor.leave' } };
+        expect(acceptsHostMessage(leave, ORIGIN, host)).toEqual({ type: 'coolms.editor.leave' });
+        expect(acceptsHostMessage({ ...leave, origin: 'https://evil.test' }, ORIGIN, host)).toBeNull();
+        expect(acceptsHostMessage({ ...leave, source: {} }, ORIGIN, host)).toBeNull();
+        expect(acceptsHostMessage({ ...leave, source: null }, ORIGIN, null)).toBeNull();
+        expect(acceptsHostMessage({ ...leave, data: { type: 'coolms.editor.stays' } }, ORIGIN, host)).toBeNull();
+    });
+
+    it('anything else is no message', () => {
+        for (const data of [null, undefined, 'coolms.editor.leave', 7, {}, { type: 'coolms.editor.other' }, { type: 'coolms.editor.saved' }]) expect(readEditorMessage(data)).toBeNull();
+    });
+});
+
+describe('the mode in the address', () => {
+    const read = (hash: string) => parseEditorAddress(`${EDITOR}?path=%2Fa.txt${hash}`, ORIGIN, BASE, EDITOR);
+
+    it('is the fragment, written and read back; none, or another word, is null and the page decides', () => {
+        for (const mode of ['edit', 'view'] as const) {
+            const href = editorAddress({ path: '/a.txt', dialog: false, returnTo: null, mode }, EDITOR);
+            expect(href.endsWith(`#${mode}`)).toBe(true);
+            expect(parseEditorAddress(href, ORIGIN, BASE, EDITOR)).toMatchObject({ kind: 'address', address: { path: '/a.txt', mode } });
+        }
+        expect(read('')).toMatchObject({ address: { mode: null } });
+        expect(read('#other')).toMatchObject({ address: { mode: null } });
+        expect(editorAddress({ path: '/a.txt', dialog: false, returnTo: null }, EDITOR)).not.toContain('#');
+        expect(editorAddress({ path: '/a.txt', dialog: false, returnTo: null, mode: null }, EDITOR)).not.toContain('#');
+    });
+});
+
+describe('a file open in a fragment', () => {
+    const FOLDER = '/home/u/docs';
+
+    it('the mode alone, a file under the page\'s folder, and one by its whole path', () => {
+        expect(parseFileFragment('#edit', FOLDER)).toEqual({ mode: 'edit', path: null });
+        expect(parseFileFragment('#edit=./new.docx', FOLDER)).toEqual({ mode: 'edit', path: '/home/u/docs/new.docx' });
+        expect(parseFileFragment('#view=./2026/Q3%20%231.pdf', `${FOLDER}/`)).toEqual({ mode: 'view', path: '/home/u/docs/2026/Q3 #1.pdf' });
+        expect(parseFileFragment('#view=/shared/a.pdf', FOLDER)).toEqual({ mode: 'view', path: '/shared/a.pdf' });
+        expect(parseFileFragment('#view=./a=b.txt', '/')).toEqual({ mode: 'view', path: '/a=b.txt' });
+    });
+
+    it('anything that is not a plain path is none', () => {
+        for (const hash of ['', '#', '#other', '#edit=', '#edit=./', '#edit=/', '#edit=new.docx', '#edit=../a', '#edit=./../a', '#edit=./%2e%2e/a', '#edit=./a//b', '#edit=./a%2Fb', '#edit=./a%5Cb', '#edit=./a%00', '#edit=./%', '#save=./a']) {
+            expect(parseFileFragment(hash, FOLDER), hash).toBeNull();
+        }
+    });
+
+    it('is written as it is read, from the page\'s folder where the file is under it', () => {
+        for (const path of ['/home/u/docs/Q3 #1 & 50%.docx', '/home/u/docs/a/b.pdf', '/home/u/docs2/c.pdf', '/d.pdf', null]) {
+            for (const mode of ['edit', 'view'] as const) expect(parseFileFragment(fileFragment({ mode, path }, FOLDER), FOLDER)).toEqual({ mode, path });
+        }
+        expect(fileFragment({ mode: 'edit', path: '/home/u/docs/new.docx' }, FOLDER)).toBe('#edit=./new.docx');
+        expect(fileFragment({ mode: 'view', path: '/home/u/docs2/c.pdf' }, FOLDER)).toBe('#view=/home/u/docs2/c.pdf');
     });
 });
