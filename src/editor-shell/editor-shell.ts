@@ -31,6 +31,8 @@ export interface EditorAddress {
     readonly dialog: boolean;
     /** Where Close goes: a same-origin path checked by {@link safeReturn}; null for the host's default. */
     readonly returnTo: string | null;
+    /** How the file opens, in the fragment: `#edit` or `#view`. Null where the address says neither; the page decides. */
+    readonly mode?: EditorMode | null;
 }
 
 /** The page's address read: the file it names, or why it names none. */
@@ -66,7 +68,7 @@ export function safeReturn(value: string | null, origin: string, base: string, e
 
 /**
  * The page's address read: `path` required, `view=dialog` for the framed drawing, `return` kept only when
- * {@link safeReturn} accepts it.
+ * {@link safeReturn} accepts it, and the mode its fragment names.
  */
 export function parseEditorAddress(href: string, origin: string, base: string, editorPath: string): AddressReading {
     let url: URL;
@@ -83,6 +85,7 @@ export function parseEditorAddress(href: string, origin: string, base: string, e
             path,
             dialog: url.searchParams.get('view') === 'dialog',
             returnTo: safeReturn(url.searchParams.get('return'), origin, base, editorPath),
+            mode: modeOf(url.hash),
         },
     };
 }
@@ -92,7 +95,60 @@ export function editorAddress(address: EditorAddress, editorPath: string): strin
     const query = new URLSearchParams({ path: address.path });
     if (address.returnTo !== null) query.set('return', address.returnTo);
     if (address.dialog) query.set('view', 'dialog');
-    return `${withSlash(editorPath)}?${query.toString()}`;
+    return `${withSlash(editorPath)}?${query.toString()}${address.mode == null ? '' : `#${address.mode}`}`;
+}
+
+/** The mode a fragment names alone, `#edit` or `#view`; null for any other. */
+function modeOf(hash: string): EditorMode | null {
+    return hash === '#edit' ? 'edit' : hash === '#view' ? 'view' : null;
+}
+
+/** A file open in a fragment: its mode, and its path where the page's own address is not the file's. */
+export interface FileFragment {
+    readonly mode: EditorMode;
+    /** The file's whole path; null when the fragment is the mode alone and the page's address is the file's. */
+    readonly path: string | null;
+}
+
+/**
+ * The file a fragment opens. `#edit` and `#view` alone: the page's address is the file's. With a value, a window over
+ * the page, whose address stays its own: `#edit=./new.docx` is a file under the page's folder, `#view=/a/b.pdf` one by
+ * its whole path. `folder` is the page's folder, by its whole path.
+ *
+ * Each name of the path is URL-encoded by itself. Null for anything else: another word, a path that is neither `./` nor
+ * `/`, an empty name, a `.` or `..`, and a name that hides a separator or a control character in its encoding. The
+ * server still decides whether the path may be read.
+ */
+export function parseFileFragment(hash: string, folder: string): FileFragment | null {
+    const alone = modeOf(hash);
+    if (alone !== null) return { mode: alone, path: null };
+    const found = /^#(edit|view)=(\.\/|\/)(.+)$/.exec(hash);
+    if (found === null) return null;
+    const names: string[] = [];
+    for (const part of found[3]!.split('/')) {
+        let name: string;
+        try {
+            name = decodeURIComponent(part);
+        } catch {
+            return null;
+        }
+        // eslint-disable-next-line no-control-regex
+        if (name === '' || name === '.' || name === '..' || /[\\/\u0000-\u001f\u007f]/.test(name)) return null;
+        names.push(name);
+    }
+    return { mode: found[1] as EditorMode, path: `${found[2] === '/' ? '/' : withSlash(folder)}${names.join('/')}` };
+}
+
+/**
+ * The fragment that opens a file, as {@link parseFileFragment} reads it: the mode alone for a null path; else the path,
+ * from the page's folder where the file is under it.
+ */
+export function fileFragment(file: FileFragment, folder: string): string {
+    if (file.path === null) return `#${file.mode}`;
+    const under = withSlash(folder);
+    const inside = file.path.startsWith(under);
+    const rest = inside ? file.path.slice(under.length) : file.path.replace(/^\//, '');
+    return `#${file.mode}=${inside ? './' : '/'}${rest.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 /** What the server answered of the file, passed to {@link openEditor}. */
@@ -314,30 +370,70 @@ export function guardsLeaving(state: EditorShellState): boolean {
 }
 
 /**
- * The parent frame's messages: ready once the page's bar is drawn, then after each save and on closing (sent only when
- * framed, to the page's own origin). Until ready, the host keeps a close of its own.
+ * What the framed page tells its host (sent only when framed, to the page's own origin). Until `ready`, the host keeps a
+ * close of its own.
  */
 export type EditorFrameMessage =
     /** The page's bar, with its close, is drawn: from now on the page alone closes the frame. Sent once. */
     | { readonly type: 'coolms.editor.ready'; readonly path: string }
+    /** How the file is open: right after `ready`, as the rights of the file decided it, then on each change. */
+    | { readonly type: 'coolms.editor.mode'; readonly mode: EditorMode }
     | { readonly type: 'coolms.editor.saved'; readonly path: string }
-    | { readonly type: 'coolms.editor.closed'; readonly path: string; readonly saved: boolean };
+    | { readonly type: 'coolms.editor.closed'; readonly path: string; readonly saved: boolean }
+    /** The answer to `leave` when the person chose to stay: the frame is still open. */
+    | { readonly type: 'coolms.editor.stays' };
+
+/**
+ * What the host tells the framed page. `leave`: close as the page's own close does, with its question when something is
+ * unsaved; the answer is `closed` or `stays`. A second one while the question is open is ignored.
+ */
+export type EditorHostMessage = { readonly type: 'coolms.editor.leave' };
+
+/** A message of either side, read from anything: one of the known shapes, its known fields alone, or null. */
+export function readEditorMessage(data: unknown): EditorFrameMessage | EditorHostMessage | null {
+    if (data === null || typeof data !== 'object') return null;
+    const d = data as { type?: unknown; path?: unknown; saved?: unknown; mode?: unknown };
+    switch (d.type) {
+        case 'coolms.editor.leave':
+        case 'coolms.editor.stays':
+            return { type: d.type };
+        case 'coolms.editor.mode':
+            return d.mode === 'edit' || d.mode === 'view' ? { type: d.type, mode: d.mode } : null;
+        case 'coolms.editor.ready':
+        case 'coolms.editor.saved':
+            return typeof d.path === 'string' ? { type: d.type, path: d.path } : null;
+        case 'coolms.editor.closed':
+            return typeof d.path === 'string' && typeof d.saved === 'boolean' ? { type: d.type, path: d.path, saved: d.saved } : null;
+        default:
+            return null;
+    }
+}
+
+/** A window's message event, as far as these functions read it. */
+interface ReceivedMessage {
+    readonly origin: string;
+    readonly source: unknown;
+    readonly data: unknown;
+}
+
+const sentBy = (event: ReceivedMessage, ownOrigin: string, sender: unknown): boolean =>
+    event.origin === ownOrigin && event.source === sender && sender !== null && sender !== undefined;
 
 /** Whether a message received from a frame is one the host acts on: from its own origin and that frame's window. */
-export function acceptsFrameMessage(
-    event: { readonly origin: string; readonly source: unknown; readonly data: unknown },
-    ownOrigin: string,
-    frameWindow: unknown,
-): EditorFrameMessage | null {
-    if (event.origin !== ownOrigin || event.source !== frameWindow || frameWindow === null) return null;
-    const d = event.data as { type?: unknown; path?: unknown; saved?: unknown } | null;
-    if (d === null || typeof d !== 'object' || typeof d.path !== 'string') return null;
-    if (d.type === 'coolms.editor.ready') return { type: 'coolms.editor.ready', path: d.path };
-    if (d.type === 'coolms.editor.saved') return { type: 'coolms.editor.saved', path: d.path };
-    if (d.type === 'coolms.editor.closed' && typeof d.saved === 'boolean') {
-        return { type: 'coolms.editor.closed', path: d.path, saved: d.saved };
-    }
-    return null;
+export function acceptsFrameMessage(event: ReceivedMessage, ownOrigin: string, frameWindow: unknown): EditorFrameMessage | null {
+    if (!sentBy(event, ownOrigin, frameWindow)) return null;
+    const message = readEditorMessage(event.data);
+    return message === null || message.type === 'coolms.editor.leave' ? null : message;
+}
+
+/**
+ * Whether a message the page received is one it acts on: from its own origin and the window that frames it. `parentWindow`
+ * is null for a page that is not framed, whose `window.parent` is itself: it acts on none.
+ */
+export function acceptsHostMessage(event: ReceivedMessage, ownOrigin: string, parentWindow: unknown): EditorHostMessage | null {
+    if (!sentBy(event, ownOrigin, parentWindow)) return null;
+    const message = readEditorMessage(event.data);
+    return message?.type === 'coolms.editor.leave' ? message : null;
 }
 
 function withSlash(p: string): string {

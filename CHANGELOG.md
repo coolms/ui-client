@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-alpha.24 - 2026-12-17
+
+- **The editor page's mode in its address**: `EditorAddress.mode` is the fragment, `#edit` or `#view`;
+  `editorAddress` writes it and `parseEditorAddress` reads it, null where the address says neither (the page decides).
+- **The frame and its host say more**: the page says `coolms.editor.mode` right after `ready` and on each change; the
+  host asks it to close with `coolms.editor.leave`, taken by `acceptsHostMessage` from the framing window alone, and the
+  page answers `closed`, or `coolms.editor.stays` when the person stays. `readEditorMessage` reads any of them, or null.
+- **A file open in a window over a page**: `parseFileFragment` and `fileFragment` read and write `#edit=./new.docx`
+  (under the page's folder) and `#view=/a/b.pdf` (a whole path), each name URL-encoded; a `..`, an empty name or a hidden
+  separator is refused.
+
 ## 0.1.0-alpha.23 - 2026-12-16
 
 - **A picker that offers only some days**: `openPicker(value, opensOn, offered)` takes the days that may be chosen (a
