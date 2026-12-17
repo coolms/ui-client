@@ -101,6 +101,19 @@ describe('the pinches followed in a box', () => {
         expect([b.drawn, b.came]).toEqual([[], []]);
     });
 
+    it('takes an element as it is typed: a listener of any event, or an object that hears one', () => {
+        // The signatures of the DOM's EventTarget, which this package does not have the types of.
+        interface Heard { readonly type: string }
+        type Listener = ((event: Heard) => void) | { handleEvent(event: Heard): void };
+        const types: string[] = [];
+        const element = {
+            addEventListener: (type: string, _heard: Listener | null, _options?: boolean | { passive?: boolean }): void => { types.push(type); },
+            removeEventListener: (type: string, _heard: Listener | null, _options?: boolean | { capture?: boolean }): void => { types.push(`-${type}`); },
+        };
+        followPagePinch(element, { page: () => null, draw: () => undefined, came: () => undefined })();
+        expect(types).toEqual(['touchstart', 'touchmove', 'touchend', 'touchcancel', '-touchstart', '-touchmove', '-touchend', '-touchcancel']);
+    });
+
     it('hears nothing once stopped, and takes a drawn pinch off', () => {
         const b = box();
         expect(b.passive).toEqual([false, false, false, false]);

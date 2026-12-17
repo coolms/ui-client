@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-alpha.27 - 2026-12-17
+
+- **`followPagePinch` takes an element without a cast**: the type of its box refused the DOM's own listeners.
+
 ## 0.1.0-alpha.26 - 2026-12-17
 
 - **A pinch on an editor's page**: `followPagePinch(box, host)` follows two fingers on a page that is laid out anew for

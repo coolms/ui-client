@@ -86,10 +86,10 @@ export interface TouchesSeen {
     preventDefault(): void;
 }
 
-/** The box a pinch is followed in: an element. */
+/** The box a pinch is followed in: an element, whose own types take a listener of any event. */
 export interface PinchBox {
-    addEventListener(type: string, heard: (event: never) => void, options: { readonly passive: boolean }): void;
-    removeEventListener(type: string, heard: (event: never) => void): void;
+    addEventListener(type: string, heard: (event: any) => void, options: { readonly passive: boolean }): void;
+    removeEventListener(type: string, heard: (event: any) => void): void;
 }
 
 /** An editor, to the gesture. */
@@ -141,9 +141,9 @@ export function followPagePinch(box: PinchBox, host: PinchHost): () => void {
     const heard: ReadonlyArray<readonly [string, (e: TouchesSeen) => void]> = [
         ['touchstart', changed], ['touchmove', follow], ['touchend', changed], ['touchcancel', changed],
     ];
-    for (const [type, fn] of heard) box.addEventListener(type, fn as (event: never) => void, { passive: false });
+    for (const [type, fn] of heard) box.addEventListener(type, fn, { passive: false });
     return () => {
-        for (const [type, fn] of heard) box.removeEventListener(type, fn as (event: never) => void);
+        for (const [type, fn] of heard) box.removeEventListener(type, fn);
         if (pinch !== null) host.draw(null);
         pinch = null;
     };
