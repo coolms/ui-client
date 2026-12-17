@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-alpha.26 - 2026-12-17
+
+- **A pinch on an editor's page**: `followPagePinch(box, host)` follows two fingers on a page that is laid out anew for
+  each scale (a document, a PDF, a spreadsheet's grid): while they move the host draws a CSS transform, and once they lift
+  it lays the page out at the scale reached; `scrollAfterPinch` brings the point held back between the fingers. Only the
+  page is scaled, never the bars around it, and the browser's own page zoom is not turned off. The box takes
+  `touch-action: pan-x pan-y`. The steps are there by themselves too: `startPagePinch`, `movePagePinch`, `drawPagePinch`.
+- **A file the person may only read** says so in one line: "View only: you can't edit this file."
+
 ## 0.1.0-alpha.25 - 2026-12-17
 
 - **A person's initials, one rule**: `initialsOf(name, address)` gives up to two letters, from the name, else from the
