@@ -198,7 +198,7 @@ export type SaveProblem =
     | { readonly kind: 'failed'; readonly sentence: string };
 
 export const NO_FILE = 'This address names no file.';
-export const READ_ONLY = 'You can read this file.';
+export const READ_ONLY = "View only: you can't edit this file.";
 export const VIEWER_ONLY = 'This kind of file opens for reading.';
 export const NO_EDITOR = 'No editor opens this kind of file.';
 export const CANNOT_OPEN = 'You cannot open this file.';

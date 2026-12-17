@@ -219,3 +219,5 @@ export {
 export type { PeriodProfile, PeriodValue, PickerDay, PickerEvent, PickerState } from './period/period.js';
 export { DOUBLE_TAP_ZOOM, MAX_ZOOM, doubleTap, fitScale, isZoomed, laidOut, openZoom, pan, pinch, resize, transform, zoomTo } from './zoom/zoom.js';
 export type { Fit, Point, Size, ZoomState } from './zoom/zoom.js';
+export { drawPagePinch, followPagePinch, movePagePinch, scrollAfterPinch, startPagePinch } from './zoom/page-pinch.js';
+export type { PagePinch, PinchBox, PinchCame, PinchDrawn, PinchedPage, PinchHost, TouchesSeen } from './zoom/page-pinch.js';
