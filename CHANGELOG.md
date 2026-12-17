@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-alpha.25 - 2026-12-17
+
+- **A person's initials, one rule**: `initialsOf(name, address)` gives up to two letters, from the name, else from the
+  address ("ada.lovelace@" gives AL), so a person with no name is not a question mark. Empty when neither has a letter.
+- **Types that grew in the two versions before**, for code that builds or narrows them by hand: `PickerState.offered` is
+  required since alpha.23, and `EditorFrameMessage` has two more members since alpha.24, so an `else` after `ready` and
+  `saved` is no longer `closed` alone.
+
 ## 0.1.0-alpha.24 - 2026-12-17
 
 - **The editor page's mode in its address**: `EditorAddress.mode` is the fragment, `#edit` or `#view`;

@@ -197,6 +197,7 @@ export type {
     SaveProblem,
     ShellAnswer,
 } from './editor-shell/editor-shell.js';
+export { initialsOf } from './person/initials.js';
 export {
     END_BEFORE_START,
     NOT_A_DATE,
