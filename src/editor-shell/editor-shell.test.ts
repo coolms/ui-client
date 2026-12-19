@@ -132,11 +132,12 @@ describe('saving', () => {
         expect(saveBlocked(openEditor({ ...FACTS, rights: { read: true, write: false } }))).toBe(READ_ONLY);
     });
 
-    it('Save sends the version opened; success is clean at the new version and stays open', () => {
+    it('Save sends the version opened; success is clean at the new version, stays open and switches to reading', () => {
         const [running, answer] = save(changed(openEditor(FACTS)));
         expect(answer).toEqual({ kind: 'save', version: 'v1' });
+        expect(running.mode).toBe('edit');
         const [after, next] = saved(running, 'v2');
-        expect(after).toMatchObject({ version: 'v2', dirty: false, saving: false });
+        expect(after).toMatchObject({ version: 'v2', dirty: false, saving: false, mode: 'view' });
         expect(next).toEqual({ kind: 'none' });
     });
 
@@ -195,7 +196,7 @@ describe('mode and closing', () => {
         expect(saved(running, 'v2')[0]).toMatchObject({ mode: 'view', dirty: false, version: 'v2' });
         const failed = saveFailed(running, 500, null);
         expect(failed).toMatchObject({ mode: 'edit', dirty: true, viewAfterSave: false });
-        expect(saved(save(failed)[0], 'v2')[0].mode).toBe('edit');
+        expect(saved(save(failed)[0], 'v2')[0].mode).toBe('view');
     });
 
     it('Discard chosen on leaving editing asks the host to redraw the version held, in reading mode', () => {

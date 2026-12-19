@@ -185,7 +185,7 @@ export interface EditorShellState {
     readonly problem: SaveProblem | null;
     /** A save that closes once it succeeds (Save and close, or Save from the close question). */
     readonly closeAfterSave: boolean;
-    /** A save that ends in reading mode once it succeeds (Save from the question asked when leaving editing). */
+    /** A save asked for on leaving editing. Every save that succeeds ends in reading mode now; kept for the hosts that read it. */
     readonly viewAfterSave: boolean;
     /** Whether a save has succeeded since the file opened: the closed message's `saved`. */
     readonly savedHere: boolean;
@@ -291,8 +291,8 @@ export function saveAs(state: EditorShellState): [EditorShellState, ShellAnswer]
 }
 
 /**
- * The host's save succeeded: clean, at the server's new version; closes when the save was meant to, or ends in
- * reading mode when it was asked for on leaving editing.
+ * The host's save succeeded: clean, at the server's new version, and in reading mode with what was just saved (the
+ * editor shows its own content read only, nothing is fetched again); closes when the save was meant to.
  */
 export function saved(state: EditorShellState, version: string): [EditorShellState, ShellAnswer] {
     const next: EditorShellState = {
@@ -304,7 +304,7 @@ export function saved(state: EditorShellState, version: string): [EditorShellSta
         closeAfterSave: false,
         viewAfterSave: false,
         savedHere: true,
-        mode: state.viewAfterSave ? 'view' : state.mode,
+        mode: 'view',
     };
     return [next, state.closeAfterSave ? { kind: 'close', saved: true } : NONE];
 }
