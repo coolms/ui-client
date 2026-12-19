@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-alpha.28 - 2026-12-19
+
+- **A save that succeeds ends in reading mode**, with what was just saved: the editor shows its own content read only
+  and nothing is fetched again. A failed save stays editing, with its changes.
+
 ## 0.1.0-alpha.27 - 2026-12-17
 
 - **`followPagePinch` takes an element without a cast**: the type of its box refused the DOM's own listeners.
