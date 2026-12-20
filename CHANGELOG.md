@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.30 - 2026-12-20
+
+- **How a list action answers the rows selected** (`list-selection`): each action says how many rows it works on
+  (`selection`: single, multiple or none); `selectionRefusal` says why one may not run for this many (none selected, or
+  several for a one-row action), in the tree's words or the kit's; `selectedCountLabel` ("3 selected"); and with several
+  rows selected a row menu offers one-or-more actions only (`offeredInRowMenu`).
+
 ## 0.1.0-alpha.29 - 2026-12-20
 
 - **A framed editors page can ask its host to go to a place on the same site** (`coolms.editor.go` with `href`, a
