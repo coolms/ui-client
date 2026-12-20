@@ -222,3 +222,13 @@ export { DOUBLE_TAP_ZOOM, MAX_ZOOM, doubleTap, fitScale, isZoomed, laidOut, open
 export type { Fit, Point, Size, ZoomState } from './zoom/zoom.js';
 export { drawPagePinch, followPagePinch, movePagePinch, scrollAfterPinch, startPagePinch } from './zoom/page-pinch.js';
 export type { PagePinch, PinchBox, PinchCame, PinchDrawn, PinchedPage, PinchHost, TouchesSeen } from './zoom/page-pinch.js';
+export {
+    UNWORDED_SELECT_ANY,
+    UNWORDED_SELECT_ONE,
+    offeredInRowMenu,
+    selectedCountLabel,
+    selectionNeedOf,
+    selectionRefusal,
+    shownForSelectionOnly,
+} from './list-selection/list-selection.js';
+export type { SelectionNeed } from './list-selection/list-selection.js';
