@@ -30,6 +30,7 @@ import {
     saved,
     saveFailed,
     SAVING,
+    siteAddress,
     SWITCH_TO_EDIT,
     switchMode,
     VIEWER_ONLY,
@@ -245,6 +246,24 @@ describe('a frame\'s message', () => {
         expect(from({ type: 'coolms.editor.stays' })).toEqual({ type: 'coolms.editor.stays' });
         // The host's own word is not one a frame says.
         expect(from({ type: 'coolms.editor.leave' })).toBeNull();
+    });
+
+    it('the page asks its host to go to a place on that same site, and nowhere else', () => {
+        const from = (data: unknown) => acceptsFrameMessage({ origin: ORIGIN, source: frame, data }, ORIGIN, frame);
+        expect(from({ type: 'coolms.editor.go', href: '/workspace/documents/own/Offers%202027' }))
+            .toEqual({ type: 'coolms.editor.go', href: '/workspace/documents/own/Offers%202027' });
+        for (const href of ['//evil.test/x', 'https://evil.test/', 'javascript:alert(1)', 'workspace', '/\\evil.test', '/a\nb', 7]) {
+            expect(from({ type: 'coolms.editor.go', href }), String(href)).toBeNull();
+        }
+        expect(from({ type: 'coolms.editor.go' })).toBeNull();
+    });
+
+    it('a place on the site is a path from its root, with no backslash or control character', () => {
+        expect(siteAddress('/workspace/')).toBe(true);
+        expect(siteAddress('//host')).toBe(false);
+        expect(siteAddress('/\\host')).toBe(false);
+        expect(siteAddress('/a\u007fb')).toBe(false);
+        expect(siteAddress('https://host/')).toBe(false);
     });
 
     it('the page leaves only at the word of the window that frames it, on its own origin', () => {
