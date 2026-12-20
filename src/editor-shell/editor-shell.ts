@@ -381,7 +381,22 @@ export type EditorFrameMessage =
     | { readonly type: 'coolms.editor.saved'; readonly path: string }
     | { readonly type: 'coolms.editor.closed'; readonly path: string; readonly saved: boolean }
     /** The answer to `leave` when the person chose to stay: the frame is still open. */
-    | { readonly type: 'coolms.editor.stays' };
+    | { readonly type: 'coolms.editor.stays' }
+    /**
+     * The page closed to go elsewhere in its host (a link of the trail in its bar), its question about unsaved changes
+     * already answered: the host closes the frame and moves to `href`, an address on its own site (see {@link siteAddress}).
+     */
+    | { readonly type: 'coolms.editor.go'; readonly href: string };
+
+/**
+ * Whether an address stays on the site it is followed on: a path from the site's root, not another site's address
+ * ("//host", "https:", "javascript:"), and, as {@link safeReturn}, no backslash or control character. A host still
+ * follows it through safeReturn, which knows its origin and base.
+ */
+export function siteAddress(href: string): boolean {
+    // eslint-disable-next-line no-control-regex
+    return href.startsWith('/') && !href.startsWith('//') && !/[\\\u0000-\u001f\u007f]/.test(href);
+}
 
 /**
  * What the host tells the framed page. `leave`: close as the page's own close does, with its question when something is
@@ -392,7 +407,7 @@ export type EditorHostMessage = { readonly type: 'coolms.editor.leave' };
 /** A message of either side, read from anything: one of the known shapes, its known fields alone, or null. */
 export function readEditorMessage(data: unknown): EditorFrameMessage | EditorHostMessage | null {
     if (data === null || typeof data !== 'object') return null;
-    const d = data as { type?: unknown; path?: unknown; saved?: unknown; mode?: unknown };
+    const d = data as { type?: unknown; path?: unknown; saved?: unknown; mode?: unknown; href?: unknown };
     switch (d.type) {
         case 'coolms.editor.leave':
         case 'coolms.editor.stays':
@@ -404,6 +419,8 @@ export function readEditorMessage(data: unknown): EditorFrameMessage | EditorHos
             return typeof d.path === 'string' ? { type: d.type, path: d.path } : null;
         case 'coolms.editor.closed':
             return typeof d.path === 'string' && typeof d.saved === 'boolean' ? { type: d.type, path: d.path, saved: d.saved } : null;
+        case 'coolms.editor.go':
+            return typeof d.href === 'string' && siteAddress(d.href) ? { type: d.type, href: d.href } : null;
         default:
             return null;
     }

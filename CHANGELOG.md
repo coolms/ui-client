@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-alpha.29 - 2026-12-20
+
+- **A framed editors page can ask its host to go to a place on the same site** (`coolms.editor.go` with `href`, a
+  link of the trail in its bar): `readEditorMessage` takes it only when `href` is a path from the site's root with no
+  backslash or control character (`siteAddress`); a host follows it through `safeReturn`, which knows its base.
+
 ## 0.1.0-alpha.28 - 2026-12-19
 
 - **A save that succeeds ends in reading mode**, with what was just saved: the editor shows its own content read only

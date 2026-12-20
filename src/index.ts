@@ -181,6 +181,7 @@ export {
     saved,
     saveFailed,
     SAVING,
+    siteAddress,
     SWITCH_TO_EDIT,
     switchMode,
     VIEWER_ONLY,
