@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **One rule for where a link may lead** (`links`): `linkMayLead` says whether a link may lead to an address (`http`,
+  `https`, `mailto`, `tel`, and those with no scheme), `linkScheme` which scheme it has, and `wholeLink` gives a whole
+  address as the browser opens it. The twin of coolms/core's `LinkSchemes`, with the same cases in its tests.
+
 ## 0.1.0-alpha.31 (2026-12-22)
 
 - **One toolbar row for every editor** (`toolbar-row`): `fittingEntries` says how many of a row's entries, in
