@@ -220,6 +220,10 @@ export {
 export type { PeriodProfile, PeriodValue, PickerDay, PickerEvent, PickerState } from './period/period.js';
 export { DOUBLE_TAP_ZOOM, MAX_ZOOM, doubleTap, fitScale, isZoomed, laidOut, openZoom, pan, pinch, resize, transform, zoomTo } from './zoom/zoom.js';
 export type { Fit, Point, Size, ZoomState } from './zoom/zoom.js';
+export { ZOOM_FACTOR, ZOOM_PERCENT_STEPS, canStepZoom, clampZoom, fitZoom, isNamedZoom, stepZoom, zoomChoices, zoomPercent } from './zoom/zoom-steps.js';
+export type { ZoomRange } from './zoom/zoom-steps.js';
+export { fittingEntries } from './toolbar-row/toolbar-row.js';
+export type { ToolbarRow } from './toolbar-row/toolbar-row.js';
 export { drawPagePinch, followPagePinch, movePagePinch, scrollAfterPinch, startPagePinch } from './zoom/page-pinch.js';
 export type { PagePinch, PinchBox, PinchCame, PinchDrawn, PinchedPage, PinchHost, TouchesSeen } from './zoom/page-pinch.js';
 export {
