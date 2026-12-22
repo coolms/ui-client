@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.32 (2026-12-22)
+
 - **One rule for where a link may lead** (`links`): `linkMayLead` says whether a link may lead to an address (`http`,
   `https`, `mailto`, `tel`, and those with no scheme), `linkScheme` which scheme it has, and `wholeLink` gives a whole
   address as the browser opens it. The twin of coolms/core's `LinkSchemes`, with the same cases in its tests.
