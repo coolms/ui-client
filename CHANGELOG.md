@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **One toolbar row for every editor** (`toolbar-row`): `fittingEntries` says how many of a row's entries, in
+  order, fit its width beside a "..." button, cut at the end of a group. Moved here from @coolms/editor-client, which
+  keeps exporting it, so the Word and spreadsheet editors' Angular row cuts by the same rule as the chat's.
+- **An editor's zoom control** (`zoom-steps`): a step is a tenth as a ratio within the editor's range
+  (`stepZoom`, `canStepZoom`, `clampZoom`), the named zooms 50% to 400% that fall within it (`zoomChoices`,
+  `isNamedZoom`, `zoomPercent`), and the fit of a page's width to its pane with no floor (`fitZoom`). The Word and
+  spreadsheet editors' bottom bars step, list and fit by it.
+
 ## 0.1.0-alpha.30 - 2026-12-20
 
 - **How a list action answers the rows selected** (`list-selection`): each action says how many rows it works on
