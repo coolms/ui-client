@@ -65,6 +65,7 @@ export {
     resumed,
 } from './playback/playback.js';
 export type { MediaErrorStep, PlaybackState, PlayPosition, PlaySource, ShownAs } from './playback/playback.js';
+export { LINK_SCHEMES, linkMayLead, linkScheme, wholeLink } from './links/link-schemes.js';
 export { LINK_SHOWN_MAX, shownLink, showsOwnAddress } from './links/links.js';
 export { QUOTE_TEXT_MAX, quotedFragment, quoteNormalized, quoteView, selectionMessage } from './quote/quote.js';
 export type { QuoteAnswer, QuoteView } from './quote/quote.js';
