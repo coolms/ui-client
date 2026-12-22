@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.31 (2026-12-22)
+
 - **One toolbar row for every editor** (`toolbar-row`): `fittingEntries` says how many of a row's entries, in
   order, fit its width beside a "..." button, cut at the end of a group. Moved here from @coolms/editor-client, which
   keeps exporting it, so the Word and spreadsheet editors' Angular row cuts by the same rule as the chat's.
