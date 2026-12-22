@@ -18,7 +18,11 @@ export function linkScheme(address: string): string | null {
     return /^([a-z][a-z0-9+.-]*):/i.exec(compact)?.[1].toLowerCase() ?? null;
 }
 
-/** Whether a link may lead there. Ask it before an address from a person or a file becomes an `href` or is opened. */
+/**
+ * Whether a link may lead there. Ask it before an address from a person or a file becomes an `href` or is opened, and
+ * about the very text that becomes the link: a no-break space before a scheme makes a path of it for a browser, and a
+ * `trim()` after the question makes it that scheme again.
+ */
 export function linkMayLead(address: string): boolean {
     const scheme = linkScheme(address);
 
