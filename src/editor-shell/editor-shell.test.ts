@@ -165,6 +165,42 @@ describe('saving', () => {
     });
 });
 
+describe('a change made while a save runs', () => {
+    const saving = () => save(changed(openEditor(FACTS)))[0];
+
+    it('is not in the version saved: editing goes on, unsaved, and Save sends the new version', () => {
+        const [after, answer] = saved(changed(saving()), 'v2');
+        expect(answer).toEqual({ kind: 'none' });
+        expect(after).toMatchObject({ mode: 'edit', dirty: true, saving: false, version: 'v2', savedHere: true });
+        expect(saveBlocked(after)).toBeNull();
+        expect(save(after)[1]).toEqual({ kind: 'save', version: 'v2' });
+        expect(close(after)[1]).toEqual({ kind: 'ask' });
+    });
+
+    it('Save and close does not close over it, nor does the next plain Save', () => {
+        const [asked] = saveAndClose(changed(openEditor(FACTS)));
+        const [after, answer] = saved(changed(asked), 'v2');
+        expect(answer).toEqual({ kind: 'none' });
+        expect(after.mode).toBe('edit');
+        expect(saved(save(after)[0], 'v3')).toMatchObject([{ mode: 'view', dirty: false, version: 'v3' }, { kind: 'none' }]);
+    });
+
+    it('is told apart from the change the save was for: with none meanwhile it is saved as ever', () => {
+        expect(saved(saving(), 'v2')[0]).toMatchObject({ mode: 'view', dirty: false, version: 'v2' });
+    });
+
+    it('is forgotten once the save is refused, so the next one counts its own', () => {
+        const refused = saveFailed(changed(saving()), 500, null);
+        expect(refused.dirty).toBe(true);
+        expect(saved(save(refused)[0], 'v2')[0]).toMatchObject({ mode: 'view', dirty: false });
+    });
+
+    it('discarded on leaving editing while the save runs: nothing is left unsaved', () => {
+        const [left] = resolveLeave(changed(saving()), 'discard');
+        expect(saved(left, 'v2')[0]).toMatchObject({ mode: 'view', dirty: false, saving: false, version: 'v2' });
+    });
+});
+
 describe('mode and closing', () => {
     it('editing is switched in place only where write is held; leaving it with changes asks first', () => {
         const ro = openEditor({ ...FACTS, rights: { read: true, write: false } });
