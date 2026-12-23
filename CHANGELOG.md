@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A change made while a save runs is not counted as saved** (`editor-shell`): `changed()` during a save is remembered,
+  and `saved()` then takes the new version but stays in editing, unsaved, and does not close. An editor calls
+  `changed()` for each change, also while it saves.
+
 ## 0.1.0-alpha.32 (2026-12-22)
 
 - **One rule for where a link may lead** (`links`): `linkMayLead` says whether a link may lead to an address (`http`,

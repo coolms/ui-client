@@ -189,6 +189,8 @@ export interface EditorShellState {
     readonly viewAfterSave: boolean;
     /** Whether a save has succeeded since the file opened: the closed message's `saved`. */
     readonly savedHere: boolean;
+    /** Whether the content changed while the save on its way ran: that change is not in what was sent. */
+    readonly changedWhileSaving?: boolean;
 }
 
 /** What went wrong with a save. */
@@ -256,9 +258,10 @@ export type ShellAnswer =
 
 const NONE: ShellAnswer = { kind: 'none' };
 
-/** The editor's content changed. */
+/** The editor's content changed. While a save runs the change is remembered: {@link saved} does not count it as saved. */
 export function changed(state: EditorShellState): EditorShellState {
-    return state.mode === 'edit' ? { ...state, dirty: true } : state;
+    if (state.mode !== 'edit') return state;
+    return state.saving ? { ...state, dirty: true, changedWhileSaving: true } : { ...state, dirty: true };
 }
 
 /** Why Save cannot run now, or null when it can: the split button's reason line. */
@@ -273,7 +276,7 @@ export function saveBlocked(state: EditorShellState): string | null {
 export function save(state: EditorShellState): [EditorShellState, ShellAnswer] {
     const blocked = saveBlocked(state);
     if (blocked !== null) return [state, { kind: 'refused', reason: blocked }];
-    return [{ ...state, saving: true, problem: null }, { kind: 'save', version: state.version }];
+    return [{ ...state, saving: true, problem: null, changedWhileSaving: false }, { kind: 'save', version: state.version }];
 }
 
 /** Save and close: a save that closes once it succeeds; with nothing to save, the close itself. */
@@ -292,9 +295,22 @@ export function saveAs(state: EditorShellState): [EditorShellState, ShellAnswer]
 
 /**
  * The host's save succeeded: clean, at the server's new version, and in reading mode with what was just saved (the
- * editor shows its own content read only, nothing is fetched again); closes when the save was meant to.
+ * editor shows its own content read only, nothing is fetched again); closes when the save was meant to. A change made
+ * while the save ran is not in it: editing goes on at the new version, unsaved, and nothing closes.
  */
 export function saved(state: EditorShellState, version: string): [EditorShellState, ShellAnswer] {
+    if (state.mode === 'edit' && state.dirty && state.changedWhileSaving === true) {
+        return [{
+            ...state,
+            version,
+            saving: false,
+            problem: null,
+            closeAfterSave: false,
+            viewAfterSave: false,
+            savedHere: true,
+            changedWhileSaving: false,
+        }, NONE];
+    }
     const next: EditorShellState = {
         ...state,
         version,
@@ -304,6 +320,7 @@ export function saved(state: EditorShellState, version: string): [EditorShellSta
         closeAfterSave: false,
         viewAfterSave: false,
         savedHere: true,
+        changedWhileSaving: false,
         mode: 'view',
     };
     return [next, state.closeAfterSave ? { kind: 'close', saved: true } : NONE];
@@ -319,7 +336,7 @@ export function saveFailed(state: EditorShellState, status: number, sentence: st
         : status === 404
             ? { kind: 'deleted', sentence: DELETED }
             : { kind: 'failed', sentence: sentence?.trim() ? sentence.trim() : NOT_SAVED };
-    return { ...state, saving: false, closeAfterSave: false, viewAfterSave: false, problem };
+    return { ...state, saving: false, closeAfterSave: false, viewAfterSave: false, changedWhileSaving: false, problem };
 }
 
 /** The file reloaded at the server's version (after a conflict, the person having agreed to drop their changes). */
