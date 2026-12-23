@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.33 (2026-12-23)
 
 - **A change made while a save runs is not counted as saved** (`editor-shell`): `changed()` during a save is remembered,
   and `saved()` then takes the new version but stays in editing, unsaved, and does not close. An editor calls
