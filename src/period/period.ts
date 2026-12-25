@@ -44,12 +44,12 @@ export function formatDate(date: string, format: string | null | undefined, mont
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
     if (!m) return date;
     const [, yyyy, MM, dd] = m;
-    return (format || 'yyyy-MM-dd')
-        .replace(/yyyy/g, yyyy)
-        .replace(/MMM/g, monthName(date, months))
-        .replace(/MM/g, MM)
-        .replace(/dd/g, dd)
-        .replace(/d/g, String(parseInt(dd, 10)));
+    const parts: Record<string, string> = {
+        yyyy: yyyy!, MMM: monthName(date, months), MM: MM!, dd: dd!, d: String(parseInt(dd!, 10)),
+    };
+
+    // In one pass: the name of a month may hold a letter that is a token too, as December has in French.
+    return (format || 'yyyy-MM-dd').replace(/yyyy|MMM|MM|dd|d/g, token => parts[token]!);
 }
 
 /** A date typed in the profile's format, as YYYY-MM-DD; '' when empty; null when it is not a date. */

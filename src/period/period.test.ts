@@ -204,6 +204,14 @@ describe('the period picker', () => {
 
 describe("the month names in the person's language", () => {
     const DE = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+    it('leaves the name of a month as it is, whatever letters it holds', () => {
+        const fr = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+        expect(formatDate('2026-12-31', 'd MMM yyyy', fr)).toBe('31 déc. 2026');
+        expect(formatDate('2026-12-31', 'dd MMM yyyy', fr)).toBe('31 déc. 2026');
+        expect(formatDate('2026-01-05', 'd.MM.yyyy, MMM', ['$& dd MM yyyy', ...fr.slice(1)])).toBe('5.01.2026, $& dd MM yyyy');
+    });
+
     it('names the months in the words given, English when none or not twelve', () => {
         const de: PeriodProfile = { ...NAMED, words: { to: 'bis', months: DE } };
         expect(periodText({ start: '2026-03-09', end: '2026-03-11', allDay: true }, de)).toBe('9-11 März 2026');
