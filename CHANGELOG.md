@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A date keeps the name of its month whole** (`period`): `formatDate` looked for its tokens in the month name it had
+  just put in, so a French "31 déc. 2026" came out as "31 31éc. 2026". English names were never touched.
+
 ## 0.1.0-alpha.33 (2026-12-23)
 
 - **A change made while a save runs is not counted as saved** (`editor-shell`): `changed()` during a save is remembered,
