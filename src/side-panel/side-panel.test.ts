@@ -156,4 +156,19 @@ describe('the side panel: walking it with the keys', () => {
         expect(entryByKey('ArrowLeft', 0, tiles)).toBe(0);
         expect(entryByKey('ArrowDown', 0, [])).toBeNull();
     });
+
+    it('begins at the first entry when none is chosen, or when a search took the chosen one away', () => {
+        for (const [tops, right] of [[list, null], [tiles, 0]] as const) {
+            for (const at of [-1, tops.length, 99]) {
+                expect(entryByKey('ArrowDown', at, tops)).toBe(0);
+                expect(entryByKey('ArrowRight', at, tops)).toBe(right);
+                expect(entryByKey('Home', at, tops)).toBe(0);
+                expect(entryByKey('End', at, tops)).toBe(tops.length - 1);
+                expect(entryByKey('ArrowUp', at, tops)).toBeNull();
+                expect(entryByKey('ArrowLeft', at, tops)).toBeNull();
+                expect(entryByKey('Tab', at, tops)).toBeNull();
+            }
+        }
+        expect(entryByKey('End', -1, [])).toBeNull();
+    });
 });

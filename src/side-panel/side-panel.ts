@@ -152,6 +152,8 @@ export function groupEntries<E extends SidePanelEntry>(entries: readonly E[]): r
  * drawn (its offset from the top), so it holds for a list, for tiles, and for tiles under headings alike. Up and down go
  * to the same place of the next row, or to its last entry where that row is shorter; left and right by one, and nowhere
  * in a list; Home and End to the first and the last. It stops at both ends, so a person who holds a key does not go round.
+ * With no entry chosen (`at` is -1, or an entry a search has taken away since) the keys that go on begin at the first
+ * one, and those that go back move nowhere.
  */
 export function entryByKey(key: string, at: number, tops: readonly number[]): number | null {
     const last = tops.length - 1;
@@ -161,8 +163,12 @@ export function entryByKey(key: string, at: number, tops: readonly number[]): nu
         if (i > 0 && top === tops[i - 1]) rows[rows.length - 1]!.push(i);
         else rows.push([i]);
     });
-    const row = Math.max(0, rows.findIndex((members) => members.includes(at)));
     const beside = rows.some((members) => members.length > 1);
+    const row = rows.findIndex((members) => members.includes(at));
+    if (row < 0) {
+        if (key === 'End') return last;
+        return key === 'ArrowDown' || key === 'Home' || (key === 'ArrowRight' && beside) ? 0 : null;
+    }
     const inRow = (n: number): number => {
         const members = rows[n];
         return members === undefined ? at : members[Math.min(members.length - 1, rows[row]!.indexOf(at))]!;
