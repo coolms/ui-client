@@ -23,10 +23,18 @@ declare class URLSearchParams {
     toString(): string;
 }
 
+/** The files other people shared with the person: there a file is named by its id, not by a path of the person's own. */
+export const SHARED_WITH_ME = 'shared-with-me';
+
+/** `/<id>`, the way the server names a shared file. */
+const SHARED_FILE = /^\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 /** What the page's address names. */
 export interface EditorAddress {
-    /** The file, by its path. */
+    /** The file, by its path; a file of {@link space} by its id, `/<id>`. */
     readonly path: string;
+    /** Where the path is read, when it is not among the person's own files. Absent, it is. */
+    readonly space?: typeof SHARED_WITH_ME;
     /** Drawn without the page frame, inside a host's frame (an overlay or a content area). */
     readonly dialog: boolean;
     /** Where Close goes: a same-origin path checked by {@link safeReturn}; null for the host's default. */
@@ -68,7 +76,8 @@ export function safeReturn(value: string | null, origin: string, base: string, e
 
 /**
  * The page's address read: `path` required, `view=dialog` for the framed drawing, `return` kept only when
- * {@link safeReturn} accepts it, and the mode its fragment names.
+ * {@link safeReturn} accepts it, and the mode its fragment names. `space` is taken only as {@link SHARED_WITH_ME} with
+ * the id of a file: any other names no file here, and is never read as a path among the person's own files.
  */
 export function parseEditorAddress(href: string, origin: string, base: string, editorPath: string): AddressReading {
     let url: URL;
@@ -79,10 +88,13 @@ export function parseEditorAddress(href: string, origin: string, base: string, e
     }
     const path = url.searchParams.get('path');
     if (path === null || path.trim() === '' || !path.startsWith('/')) return { kind: 'refused', reason: NO_FILE };
+    const space = url.searchParams.get('space');
+    if (space !== null && (space !== SHARED_WITH_ME || !SHARED_FILE.test(path))) return { kind: 'refused', reason: NO_FILE };
     return {
         kind: 'address',
         address: {
             path,
+            ...(space === null ? {} : { space: SHARED_WITH_ME }),
             dialog: url.searchParams.get('view') === 'dialog',
             returnTo: safeReturn(url.searchParams.get('return'), origin, base, editorPath),
             mode: modeOf(url.hash),
@@ -93,6 +105,7 @@ export function parseEditorAddress(href: string, origin: string, base: string, e
 /** The editors page's address for a file: what Drive and Documents link to. */
 export function editorAddress(address: EditorAddress, editorPath: string): string {
     const query = new URLSearchParams({ path: address.path });
+    if (address.space !== undefined) query.set('space', address.space);
     if (address.returnTo !== null) query.set('return', address.returnTo);
     if (address.dialog) query.set('view', 'dialog');
     return `${withSlash(editorPath)}?${query.toString()}${address.mode == null ? '' : `#${address.mode}`}`;

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The editors page's address names a file somebody shared** (`editor-shell`): `EditorAddress` has `space`, whose one
+  value is `SHARED_WITH_ME`, and the path is then the file's id. Another space, or no id in it, names no file. An address
+  without `space` is written and read as before.
 - **A date keeps the name of its month whole** (`period`): `formatDate` looked for its tokens in the month name it had
   just put in, so a French "31 déc. 2026" came out as "31 31éc. 2026". English names were never touched.
 

@@ -181,6 +181,7 @@ export {
     saveBlocked,
     saved,
     saveFailed,
+    SHARED_WITH_ME,
     SAVING,
     siteAddress,
     SWITCH_TO_EDIT,

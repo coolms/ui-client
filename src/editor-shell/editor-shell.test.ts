@@ -29,6 +29,7 @@ import {
     saveBlocked,
     saved,
     saveFailed,
+    SHARED_WITH_ME,
     SAVING,
     siteAddress,
     SWITCH_TO_EDIT,
@@ -93,6 +94,26 @@ describe('the page address', () => {
     it('drops an unsafe return, keeping the file', () => {
         const read = parseEditorAddress('/workspace/edit/?path=/a.txt&return=//evil.test/', ORIGIN, BASE, EDITOR);
         expect(read).toEqual({ kind: 'address', address: { path: '/a.txt', dialog: false, returnTo: null, mode: null } });
+    });
+
+    it('names a file somebody shared by its id, and reads it back', () => {
+        const path = '/0192f0c1-7a5e-7c3d-9b1e-3f2a4d5c6b7a';
+        const href = editorAddress({ path, space: SHARED_WITH_ME, dialog: true, returnTo: '/workspace/drive/shared-with-me', mode: 'edit' }, EDITOR);
+        expect(href).toContain('space=shared-with-me');
+        expect(parseEditorAddress(href, ORIGIN, BASE, EDITOR)).toEqual({
+            kind: 'address',
+            address: { path, space: SHARED_WITH_ME, dialog: true, returnTo: '/workspace/drive/shared-with-me', mode: 'edit' },
+        });
+        expect(editorAddress({ path, dialog: true, returnTo: null }, EDITOR), 'the control').not.toContain('space=');
+    });
+
+    it('refuses another space and a path in it, and never looks among the own files instead', () => {
+        const id = '/0192f0c1-7a5e-7c3d-9b1e-3f2a4d5c6b7a';
+        for (const query of [
+            `space=&path=${id}`, `space=trash&path=${id}`, `space=Shared-With-Me&path=${id}`, 'space=shared-with-me&path=/home/u/Offer.docx',
+            `space=shared-with-me&path=${id}/more`, 'space=shared-with-me&path=/', 'space=shared-with-me',
+        ]) expect(parseEditorAddress(`${EDITOR}?${query}`, ORIGIN, BASE, EDITOR), query).toEqual({ kind: 'refused', reason: NO_FILE });
+        expect(parseEditorAddress(`${EDITOR}?path=${id}`, ORIGIN, BASE, EDITOR), 'the control').toMatchObject({ kind: 'address', address: { path: id } });
     });
 
     it('an address naming no file is refused with one sentence', () => {
