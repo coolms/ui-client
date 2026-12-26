@@ -226,6 +226,23 @@ export { ZOOM_FACTOR, ZOOM_PERCENT_STEPS, canStepZoom, clampZoom, fitZoom, isNam
 export type { ZoomRange } from './zoom/zoom-steps.js';
 export { fittingEntries } from './toolbar-row/toolbar-row.js';
 export type { ToolbarRow } from './toolbar-row/toolbar-row.js';
+export {
+    clampPanelWidth,
+    entryByKey,
+    findEntries,
+    groupEntries,
+    readSidePanel,
+    SIDE_PANEL_ICONS_WIDTH,
+    SIDE_PANEL_KEY_STEP,
+    SIDE_PANEL_LEAVES,
+    SIDE_PANEL_MODES,
+    SIDE_PANEL_RANGE,
+    shownMode,
+    shownWidth,
+    standsBeside,
+    widthByKey,
+} from './side-panel/side-panel.js';
+export type { SidePanelEntry, SidePanelGroup, SidePanelMode, SidePanelRange, SidePanelState } from './side-panel/side-panel.js';
 export { drawPagePinch, followPagePinch, movePagePinch, scrollAfterPinch, startPagePinch } from './zoom/page-pinch.js';
 export type { PagePinch, PinchBox, PinchCame, PinchDrawn, PinchedPage, PinchHost, TouchesSeen } from './zoom/page-pinch.js';
 export {

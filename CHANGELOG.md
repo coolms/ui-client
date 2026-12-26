@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **One side panel for every editor** (`side-panel`): what an editor offers beside its page (styles, functions, tools) as
+  tiles, as a list or as icons only. `readSidePanel` opens it as the person left it, `findEntries` answers a search with
+  the likeliest first, `groupEntries` puts headings over the entries, `entryByKey` and `widthByKey` move among them and
+  move its edge, and `standsBeside`, `shownWidth` and `shownMode` say when it gives way to the page or becomes a sheet.
 - **The editors page's address names a file somebody shared** (`editor-shell`): `EditorAddress` has `space`, whose one
   value is `SHARED_WITH_ME`, and the path is then the file's id. Another space, or no id in it, names no file. An address
   without `space` is written and read as before.
