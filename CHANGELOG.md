@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.34 (2026-12-27)
 
 - **One side panel for every editor** (`side-panel`): what an editor offers beside its page (styles, functions, tools) as
   tiles, as a list or as icons only. `readSidePanel` opens it as the person left it, `findEntries` answers a search with
