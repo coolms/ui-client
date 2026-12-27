@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **The editors page says that a file cannot be read** (`editor-shell`): `coolms.editor.unreadable` with the file's `path` and
+  the server's `reason`, or null. It is sent once, at the opening, so a host with a viewer of its own can show the file there.
+
 ## 0.1.0-alpha.35 (2026-12-28)
 
 - **The tools of a toolbar row leave it in the order its editor says** (`toolbar-row`): `stayingEntries` lets whole groups go
