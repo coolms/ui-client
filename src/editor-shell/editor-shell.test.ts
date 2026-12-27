@@ -220,6 +220,12 @@ describe('a change made while a save runs', () => {
         const [left] = resolveLeave(changed(saving()), 'discard');
         expect(saved(left, 'v2')[0]).toMatchObject({ mode: 'view', dirty: false, saving: false, version: 'v2' });
     });
+
+    it('discarded while Save and close runs: it closes, there is nothing left to stay for', () => {
+        const [asked] = saveAndClose(changed(openEditor(FACTS)));
+        const [left] = resolveLeave(changed(asked), 'discard');
+        expect(saved(left, 'v2')[1]).toEqual({ kind: 'close', saved: true });
+    });
 });
 
 describe('mode and closing', () => {

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.35 (2026-12-28)
 
 - **The tools of a toolbar row leave it in the order its editor says** (`toolbar-row`): `stayingEntries` lets whole groups go
   to the "..." menu, the rare ones first, wherever they stand in the row; without an order it cuts from the end, as
