@@ -413,6 +413,12 @@ export type EditorFrameMessage =
     /** The answer to `leave` when the person chose to stay: the frame is still open. */
     | { readonly type: 'coolms.editor.stays' }
     /**
+     * The server holds the file and cannot read what is in it, so no editor can show it: sent once, at the opening, when
+     * nothing can have been written yet. A host with a viewer of its own shows the file there. `reason` is the server's
+     * sentence for the person, null when it gave none; a host draws it as text, never as HTML.
+     */
+    | { readonly type: 'coolms.editor.unreadable'; readonly path: string; readonly reason: string | null }
+    /**
      * The page closed to go elsewhere in its host (a link of the trail in its bar), its question about unsaved changes
      * already answered: the host closes the frame and moves to `href`, an address on its own site (see {@link siteAddress}).
      */
@@ -437,7 +443,7 @@ export type EditorHostMessage = { readonly type: 'coolms.editor.leave' };
 /** A message of either side, read from anything: one of the known shapes, its known fields alone, or null. */
 export function readEditorMessage(data: unknown): EditorFrameMessage | EditorHostMessage | null {
     if (data === null || typeof data !== 'object') return null;
-    const d = data as { type?: unknown; path?: unknown; saved?: unknown; mode?: unknown; href?: unknown };
+    const d = data as { type?: unknown; path?: unknown; saved?: unknown; mode?: unknown; href?: unknown; reason?: unknown };
     switch (d.type) {
         case 'coolms.editor.leave':
         case 'coolms.editor.stays':
@@ -449,6 +455,8 @@ export function readEditorMessage(data: unknown): EditorFrameMessage | EditorHos
             return typeof d.path === 'string' ? { type: d.type, path: d.path } : null;
         case 'coolms.editor.closed':
             return typeof d.path === 'string' && typeof d.saved === 'boolean' ? { type: d.type, path: d.path, saved: d.saved } : null;
+        case 'coolms.editor.unreadable':
+            return typeof d.path === 'string' && (d.reason === null || typeof d.reason === 'string') ? { type: d.type, path: d.path, reason: d.reason } : null;
         case 'coolms.editor.go':
             return typeof d.href === 'string' && siteAddress(d.href) ? { type: d.type, href: d.href } : null;
         default:

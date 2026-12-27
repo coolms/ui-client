@@ -311,6 +311,16 @@ describe('a frame\'s message', () => {
         expect(from({ type: 'coolms.editor.leave' })).toBeNull();
     });
 
+    it('says that a file cannot be read, with the sentence of the server or without one', () => {
+        const from = (data: unknown) => acceptsFrameMessage({ origin: ORIGIN, source: frame, data }, ORIGIN, frame);
+        const type = 'coolms.editor.unreadable', path = '/old.docx';
+        expect(from({ type, path, reason: 'This is not a Word file.', extra: 1 })).toEqual({ type, path, reason: 'This is not a Word file.' });
+        expect(from({ type, path, reason: null })).toEqual({ type, path, reason: null });
+        for (const wrong of [{ type, path }, { type, reason: null }, { type, path: 7, reason: null }, { type, path, reason: 7 }, { type, path, reason: { html: '<b>' } }]) {
+            expect(from(wrong), JSON.stringify(wrong)).toBeNull();
+        }
+    });
+
     it('the page asks its host to go to a place on that same site, and nowhere else', () => {
         const from = (data: unknown) => acceptsFrameMessage({ origin: ORIGIN, source: frame, data }, ORIGIN, frame);
         expect(from({ type: 'coolms.editor.go', href: '/workspace/documents/own/Offers%202027' }))
