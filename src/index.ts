@@ -224,8 +224,8 @@ export { DOUBLE_TAP_ZOOM, MAX_ZOOM, doubleTap, fitScale, isZoomed, laidOut, open
 export type { Fit, Point, Size, ZoomState } from './zoom/zoom.js';
 export { ZOOM_FACTOR, ZOOM_PERCENT_STEPS, canStepZoom, clampZoom, fitZoom, isNamedZoom, stepZoom, zoomChoices, zoomPercent } from './zoom/zoom-steps.js';
 export type { ZoomRange } from './zoom/zoom-steps.js';
-export { fittingEntries } from './toolbar-row/toolbar-row.js';
-export type { ToolbarRow } from './toolbar-row/toolbar-row.js';
+export { fittingEntries, stayingEntries, tabInUse } from './toolbar-row/toolbar-row.js';
+export type { LeavingRow, ToolbarRow, ToolbarTab } from './toolbar-row/toolbar-row.js';
 export {
     clampPanelWidth,
     entryByKey,

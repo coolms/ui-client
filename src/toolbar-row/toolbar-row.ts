@@ -54,3 +54,64 @@ export function fittingEntries(input: ToolbarRow): number {
     }
     return fit;
 }
+
+/** A row whose tools leave in an order of their own, not from its end. */
+export interface LeavingRow extends ToolbarRow {
+    /**
+     * The groups that go to the "..." menu when the row has no room, the first one first: the rare ones. A group named
+     * nowhere here goes after all of these, the last of the row first, so what is used most is best left out.
+     */
+    readonly leaves?: readonly string[];
+}
+
+/**
+ * For each entry whether it stays in the row. Whole groups leave, one after another, until the rest fits beside the "..."
+ * button. When not even the last group fits by itself, as many of its entries stay as do. Without `leaves` it is the
+ * same cut as `fittingEntries`.
+ */
+export function stayingEntries(input: LeavingRow): readonly boolean[] {
+    const { widths, groups, leaves } = input;
+    if (groups === undefined || leaves === undefined || leaves.length === 0) {
+        const fit = fittingEntries(input);
+        return widths.map((_width, i) => i < fit);
+    }
+    if (spanOf(input, widths.length) <= input.row) return widths.map(() => true);
+
+    const room = input.row - input.more - (input.groupGap ?? input.gap ?? 0);
+    const inRow = [...new Set(groups)];
+    const going = [...leaves.filter((group) => inRow.includes(group)), ...inRow.filter((group) => !leaves.includes(group)).reverse()];
+    const staying = new Set(inRow);
+    const only = (kept: (index: number) => boolean): ToolbarRow => ({
+        ...input, widths: widths.filter((_width, i) => kept(i)), groups: groups.filter((_group, i) => kept(i)),
+    });
+    for (const group of going.slice(0, -1)) {
+        staying.delete(group);
+        const left = only((i) => staying.has(groups[i] ?? ''));
+        if (spanOf(left, left.widths.length) <= room) return groups.map((name) => staying.has(name));
+    }
+
+    const last = going[going.length - 1];
+    let fit = 0;
+    const alone = only((i) => groups[i] === last);
+    while (fit < alone.widths.length && spanOf(alone, fit + 1) <= room) fit += 1;
+    let seen = 0;
+    return groups.map((name) => name === last && ++seen <= fit);
+}
+
+/** A tab over a toolbar row; one that comes with what is selected (a table, a picture) is `contextual`. */
+export interface ToolbarTab {
+    readonly name: string;
+    readonly contextual?: boolean;
+}
+
+/**
+ * The tab whose tools are shown. A tab that appears leaves the one in use where it is, unless it is the one a person chose last:
+ * the next table finds its tools as the table before left them. When the one in use goes with what was selected, the lasting tab
+ * chosen before it is shown again, or the first one.
+ */
+export function tabInUse(tabs: readonly ToolbarTab[], chosen: string | null, chosenBefore: string | null): string | null {
+    const there = (name: string | null): boolean => name !== null && tabs.some((tab) => tab.name === name);
+    if (there(chosen)) return chosen;
+    if (there(chosenBefore)) return chosenBefore;
+    return (tabs.find((tab) => tab.contextual !== true) ?? tabs[0])?.name ?? null;
+}
