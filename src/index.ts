@@ -257,3 +257,5 @@ export {
     shownForSelectionOnly,
 } from './list-selection/list-selection.js';
 export type { SelectionNeed } from './list-selection/list-selection.js';
+export { isTemplateFile, templateFieldEntries, templateFieldsUrl } from './template-fields/template-fields.js';
+export type { TemplateFieldEntry, TemplateFieldKind } from './template-fields/template-fields.js';
