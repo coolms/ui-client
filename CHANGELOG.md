@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **An action of an editor is declared once** (`editor-actions`): its name, picture, keys, when it can be done and the `command`
+  it runs on the content. `actionNow` is what a tool of the toolbar is drawn from and `menuOf` the entries of a context menu, both from that
+  one declaration; two actions of one id or on the same keys are refused. An action that asks which one (a number format)
+  names its choices, for a field in the toolbar and a submenu in the menu. Name, picture and hint may
+  depend on what is selected.
 - **The editors page says that a file cannot be read** (`editor-shell`): `coolms.editor.unreadable` with the file's `path` and
   the server's `reason`, or null. It is sent once, at the opening, so a host with a viewer of its own can show the file there.
 
