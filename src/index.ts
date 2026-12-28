@@ -243,6 +243,8 @@ export {
     widthByKey,
 } from './side-panel/side-panel.js';
 export type { SidePanelEntry, SidePanelGroup, SidePanelMode, SidePanelRange, SidePanelState } from './side-panel/side-panel.js';
+export { actionNow, actionOf, choiceId, declareActions, keysShown, menuOf, runAction } from './editor-actions/editor-actions.js';
+export type { ActionChoice, ActionNow, ChoiceNow, EditorAction, EditorActions, MenuDivider } from './editor-actions/editor-actions.js';
 export { drawPagePinch, followPagePinch, movePagePinch, scrollAfterPinch, startPagePinch } from './zoom/page-pinch.js';
 export type { PagePinch, PinchBox, PinchCame, PinchDrawn, PinchedPage, PinchHost, TouchesSeen } from './zoom/page-pinch.js';
 export {
