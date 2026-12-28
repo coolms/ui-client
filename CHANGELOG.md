@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The fields of a template** (`template-fields`): `templateFieldEntries` turns the server's answer on what a template may use
+  into entries of an editor's side panel, each under its heading, with the name a person knows and the text that is put in.
+  `isTemplateFile` says of which files they are asked, `templateFieldsUrl` where.
+
 ## 0.1.0-alpha.36 (2026-12-28)
 
 - **An action of an editor is declared once** (`editor-actions`): its name, picture, keys, when it can be done and the `command`
