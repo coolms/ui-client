@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.36 (2026-12-28)
 
 - **An action of an editor is declared once** (`editor-actions`): its name, picture, keys, when it can be done and the `command`
   it runs on the content. `actionNow` is what a tool of the toolbar is drawn from and `menuOf` the entries of a context menu, both from that
