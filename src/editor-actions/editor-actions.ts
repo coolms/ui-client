@@ -97,9 +97,11 @@ export function declareActions<On>(actions: readonly EditorAction<On>[]): Editor
         if (byId.has(action.id)) throw new Error(`The action "${action.id}" is declared twice.`);
         byId.set(action.id, action);
         if (action.keys === undefined) continue;
-        const keys = sameKeys(action.keys), other = byKeys.get(keys);
-        if (other !== undefined) throw new Error(`"${other}" and "${action.id}" have the same keys, ${action.keys}.`);
-        byKeys.set(keys, action.id);
+        for (const keys of pressed(action.keys)) {
+            const other = byKeys.get(keys);
+            if (other !== undefined) throw new Error(`"${other}" and "${action.id}" have the same keys, ${action.keys}.`);
+            byKeys.set(keys, action.id);
+        }
     }
     return byId;
 }
@@ -165,7 +167,11 @@ function said<On>(words: string | ((on: On) => string), on: On): string {
     return typeof words === 'string' ? words : words(on);
 }
 
-/** One spelling for the same keys, in whatever order and case they are written. */
-function sameKeys(keys: string): string {
-    return keys.toLowerCase().split('+').sort().join('+');
+/**
+ * What is pressed for these keys, in one spelling whatever order and case they are written in: `Mod` is Ctrl on one
+ * computer and Cmd on another, so it is the same press as either of them.
+ */
+function pressed(keys: string): ReadonlySet<string> {
+    const each = keys.toLowerCase().split('+');
+    return new Set(['ctrl', 'cmd'].map(mod => each.map(key => (key === 'mod' ? mod : key)).sort().join('+')));
 }

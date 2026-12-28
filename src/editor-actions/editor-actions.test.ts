@@ -16,7 +16,7 @@ const LIST: readonly EditorAction<Rows>[] = [
     { id: 'paste', label: 'Paste', icon: 'clipboard', keys: 'Mod+V', can: on => !on.readOnly, command: on => { on.done.push('paste'); } },
     { id: 'bold', label: 'Bold', icon: 'type-bold', keys: 'Mod+B', isOn: on => on.bold, command: on => { on.done.push('bold'); } },
     {
-        id: 'delete-rows', label: on => (on.to > on.from ? `Delete rows ${on.from} to ${on.to}` : `Delete row ${on.from}`), icon: 'trash', danger: true,
+        id: 'delete-rows', label: on => (on.to > on.from ? `Delete rows ${on.from} to ${on.to}` : `Delete row ${on.from}`), icon: 'trash',
         can: on => (on.readOnly ? 'This file is read only.' : true), command: on => { on.done.push('delete'); },
     },
 ];
@@ -34,6 +34,13 @@ describe('the actions of an editor', () => {
         expect(declareActions([...LIST, more('Mod+Shift+C')]).size).toBe(LIST.length + 1);
     });
 
+    it('do not share them under another name either: Mod is Ctrl here and Cmd on a Mac', () => {
+        const more = (keys: string, id = 'more'): EditorAction<Rows> => ({ id, label: 'More', icon: 'plus', keys, command: () => undefined });
+        expect(() => declareActions([...LIST, more('Ctrl+C')])).toThrow('"copy" and "more" have the same keys, Ctrl+C.');
+        expect(() => declareActions([...LIST, more('Cmd+C')])).toThrow('"copy" and "more" have the same keys, Cmd+C.');
+        expect(declareActions([more('Ctrl+K'), more('Cmd+K', 'other')]).size).toBe(2);
+    });
+
     it('say an id nobody declared', () => {
         expect(() => actionOf(ACTIONS, 'print')).toThrow('No action "print" is declared.');
     });
@@ -48,7 +55,13 @@ describe('an action as it stands now', () => {
         const remove = actionOf(ACTIONS, 'delete-rows');
         expect(actionNow(remove, rows()).label).toBe('Delete rows 3 to 5');
         expect(actionNow(remove, rows({ to: 3 })).label).toBe('Delete row 3');
-        expect(actionNow(remove, rows())).toMatchObject({ danger: true, disabled: false });
+        expect(actionNow(remove, rows()).disabled).toBe(false);
+    });
+
+    it('is marked when it deletes something stored, and a deleted row, which the undo brings back, is not', () => {
+        const version: EditorAction<Rows> = { id: 'delete-version', label: 'Delete version', icon: 'trash', danger: true, command: () => undefined };
+        expect(actionNow(version, rows()).danger).toBe(true);
+        expect(actionNow(actionOf(ACTIONS, 'delete-rows'), rows())).not.toHaveProperty('danger');
     });
 
     it('takes its picture and its hint from what is selected too', () => {
