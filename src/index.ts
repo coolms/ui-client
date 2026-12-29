@@ -206,6 +206,8 @@ export {
     NOT_A_DATE,
     NOT_A_TIME,
     formatDate,
+    formatDayMonth,
+    formatListDate,
     formatTime,
     openPicker,
     parseDate,
@@ -217,6 +219,7 @@ export {
     pickerOffered,
     pickerReduce,
     pickerResult,
+    shortMonthNames,
     todayIn,
 } from './period/period.js';
 export type { PeriodProfile, PeriodValue, PickerDay, PickerEvent, PickerState } from './period/period.js';

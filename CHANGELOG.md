@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.37 (2026-12-30)
 
+- **A date without its year** (`period`): `formatDayMonth` writes the day and the month in the order and with the signs of the
+  person's date format, `formatListDate` a date as a list says it, with the year only when it is not this one, and
+  `shortMonthNames` gives the names of the months in a language.
 - **The fields of a template** (`template-fields`): `templateFieldEntries` turns the server's answer on what a template may use
   into entries of an editor's side panel, each under its heading, with the name a person knows and the text that is put in.
   `isTemplateFile` says of which files they are asked, `templateFieldsUrl` where.

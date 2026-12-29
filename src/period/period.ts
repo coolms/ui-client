@@ -52,6 +52,43 @@ export function formatDate(date: string, format: string | null | undefined, mont
     return (format || 'yyyy-MM-dd').replace(/yyyy|MMM|MM|dd|d/g, token => parts[token]!);
 }
 
+/** The same date without its year, in the order and with the signs of the profile's format: "22.12", "12/22", "Dec 22". */
+export function formatDayMonth(date: string, format: string | null | undefined, months?: readonly string[]): string {
+    return formatDate(date, (format || 'yyyy-MM-dd').replace(/^yyyy[^A-Za-z]*|[^A-Za-z]*yyyy$/g, ''), months);
+}
+
+/**
+ * A date as a list says it: without its year in the year of `today` (YYYY-MM-DD, the person's day), with it in any other.
+ * What a list says instead for the last days, such as a time or a weekday, is the list's own.
+ */
+export function formatListDate(
+    date: string, format: string | null | undefined, today: string, months?: readonly string[],
+): string {
+    return date.slice(0, 4) === today.slice(0, 4) ? formatDayMonth(date, format, months) : formatDate(date, format, months);
+}
+
+const MONTHS_OF = new Map<string, readonly string[]>();
+
+/**
+ * The twelve short month names of a language (a BCP 47 tag), January first, as `months` takes them. English is one here:
+ * British and American differ in September alone. A tag that is none gives the English names.
+ */
+export function shortMonthNames(language: string): readonly string[] {
+    const known = MONTHS_OF.get(language);
+    if (known) return known;
+    let names: readonly string[] = MONTH_SHORT;
+    if (!/^en\b/i.test(language)) {
+        try {
+            const write = new Intl.DateTimeFormat(language, { month: 'short', timeZone: 'UTC' });
+            names = MONTH_SHORT.map((_, month) => write.format(Date.UTC(2026, month, 1)));
+        } catch {
+            names = MONTH_SHORT;
+        }
+    }
+    MONTHS_OF.set(language, names);
+    return names;
+}
+
 /** A date typed in the profile's format, as YYYY-MM-DD; '' when empty; null when it is not a date. */
 export function parseDate(raw: string, format: string | null | undefined): string | null {
     const input = (raw ?? '').trim();
