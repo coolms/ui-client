@@ -29,7 +29,7 @@ export type {
     Step,
 } from './dual-listbox/dual-listbox.js';
 export { canSend, COMPOSER_MAX_ROWS, composerKey, composerRows } from './composer/composer.js';
-export type { CanSendInput, ComposerKeyAction, ComposerKeyInput, ComposerRowsInput } from './composer/composer.js';
+export type { CanSendInput, ComposerFieldNow, ComposerKeyAction, ComposerKeyInput, ComposerRowsInput } from './composer/composer.js';
 export { createTabs, selectTab, setTabs, tabIds, tabKey } from './tabs/tabs.js';
 export type { Tab, TabsOrientation, TabsState } from './tabs/tabs.js';
 export {
@@ -259,3 +259,5 @@ export {
 export type { SelectionNeed } from './list-selection/list-selection.js';
 export { isTemplateFile, templateFieldEntries, templateFieldsUrl } from './template-fields/template-fields.js';
 export type { TemplateFieldEntry, TemplateFieldKind } from './template-fields/template-fields.js';
+export { SHORT_FIELD_NARROW, SHORT_TOOLS, shortFieldShown, shortTools, typedFormat } from './short-field/short-field.js';
+export type { ShortFieldSeen, ShortFieldShown, ShortTool, ShortToolId, TypedFormat } from './short-field/short-field.js';
