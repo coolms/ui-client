@@ -9,6 +9,8 @@
   `typedFormat` what turns into formatting as one types (one asterisk on each side is bold, a hyphen and a space begin a
   list), `shortFieldShown` where the tools stand: over the selected words or in a bar on a wide field, in a row at the keyboard
   on a narrow or touched one.
+- **Enter while the formatting bar is open, and on a phone** (`composer`): `composerKey` takes how the field stands, and answers a
+  new line in both, so that a list can be written; without it, it answers as before.
 
 ## 0.1.0-alpha.36 (2026-12-28)
 

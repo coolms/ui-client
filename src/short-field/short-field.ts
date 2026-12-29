@@ -46,8 +46,12 @@ export interface TypedFormat {
     readonly text: string;
 }
 
-/** What stands before an opening sign: nothing, a space or punctuation, so that 2*3*4 and snake_case_name stay as typed. */
-const BEFORE = String.raw`(?:^|[^\p{L}\p{N}*_~\x60])`;
+/**
+ * What stands before an opening sign: nothing, a space, an opening bracket or quotation mark, or a dash. After anything
+ * else the sign belongs to what is typed: 2*3*4, snake_case_name, an address, a path. A hyphen counts only where a word
+ * could begin, since addresses have it inside.
+ */
+const BEFORE = String.raw`(?:^|[\s\p{Ps}\p{Pi}"'\u2013\u2014]|(?:^|\s)-)`;
 /** The words between two signs: no space just inside either of them. */
 const between = (sign: string): string => String.raw`([^${sign}\s](?:[^${sign}\n]*[^${sign}\s])?)`;
 
@@ -68,6 +72,7 @@ const BLOCKS: readonly { readonly id: ShortToolId; readonly find: RegExp }[] = [
 /**
  * What the line, up to the cursor and with the sign just typed, turns into; null while it stays as it is. `allowed` is
  * what the server lets the text hold. Asked after a sign was typed, never on a paste: pasted text stays as it was.
+ * The wrapper does not ask inside words that are code already, and one step back (Ctrl+Z) gives the typed signs back.
  */
 export function typedFormat(line: string, allowed: readonly string[]): TypedFormat | null {
     for (const { id, find } of BLOCKS) {
@@ -86,7 +91,10 @@ export const SHORT_FIELD_NARROW = 480;
 export interface ShortFieldSeen {
     /** The field's own width, as its wrapper measured it. */
     readonly width: number;
-    /** A phone or tablet: its own Copy and Paste menu stands over a selection, whatever the width. */
+    /**
+     * A phone or tablet: its own Copy and Paste menu stands over a selection, whatever the width. The wrapper asks for the
+     * pointer in use, `(pointer: coarse)`, not for a touch screen: a laptop that has one and a mouse is a wide field.
+     */
     readonly touch?: boolean;
     /** Some of the words are selected. */
     readonly selected: boolean;

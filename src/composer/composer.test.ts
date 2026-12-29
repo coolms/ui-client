@@ -24,6 +24,28 @@ describe('composer: what a key does', () => {
     });
 });
 
+describe('Enter while the bar is open, and on a phone', () => {
+    it('is a new line while the formatting bar is open, in a chat as in a reply, and Ctrl or Cmd sends', () => {
+        for (const enterSends of [true, false]) {
+            expect(composerKey({ key: 'Enter' }, enterSends, { barOpen: true })).toBe('newline');
+            expect(composerKey({ key: 'Enter', mod: true }, enterSends, { barOpen: true })).toBe('send');
+        }
+    });
+
+    it('is always a new line under a finger: the button alone sends', () => {
+        for (const mod of [true, false]) expect(composerKey({ key: 'Enter', mod }, true, { touch: true })).toBe('newline');
+    });
+
+    it('stays the composition\'s, whatever the field', () => {
+        expect(composerKey({ key: 'Enter', isComposing: true }, true, { barOpen: true, touch: true })).toBe('ignore');
+    });
+
+    it('answers as before with the bar closed and a mouse', () => {
+        expect(composerKey({ key: 'Enter' }, true, { barOpen: false, touch: false })).toBe('send');
+        expect(composerKey({ key: 'Enter' }, false, {})).toBe('newline');
+    });
+});
+
 describe('composer: whether Send is offered', () => {
     it('for text other than spaces, or a file with it', () => {
         expect(canSend({ text: 'Hello' })).toBe(true);

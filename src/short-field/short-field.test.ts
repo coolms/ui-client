@@ -24,7 +24,7 @@ describe('formatting as one types', () => {
         expect(typed('come *on Thursday*')).toEqual(['bold', 'come ', 'on Thursday']);
         expect(typed('come **on Thursday**')).toEqual(['bold', 'come ', 'on Thursday']);
         expect(typed('*a*')).toEqual(['bold', '', 'a']);
-        expect(typed('(*now*')).toEqual(['bold', '(', 'now']);
+        for (const before of ['(', '-', 'so -', '"', '\u201c', 'so \u2014', 'so\u2014']) expect(typed(`${before}*now*`), before).toEqual(['bold', before, 'now']);
     });
     it('is not bold before the second of two closing asterisks', () => {
         expect(typed('come **on Thursday*')).toBeNull();
@@ -37,7 +37,7 @@ describe('formatting as one types', () => {
         expect(typed('run `a_b_`')).toEqual(['code', 'run ', 'a_b_']);
     });
     it('sums, names and loose signs stay as typed', () => {
-        for (const line of ['2*3*', 'snake_case_', 'Straße*x*', 'a * b *', '*word *', '* word*', 'come *on\nThursday*']) expect(typed(line), line).toBeNull();
+        for (const line of ['https://example.test/_next_', '/src/*a*', 'file._x_', 'https://example.test/a-_b_', 'well-*known*', '2*3*', 'snake_case_', 'Straße*x*', 'a * b *', '*word *', '* word*', 'come *on\nThursday*']) expect(typed(line), line).toBeNull();
     });
     it('a sign and a space begin a list or a quote, at the start of a line alone', () => {
         expect(typed('- ')).toEqual(['bulletList', '', '']);
