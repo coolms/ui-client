@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.37 (2026-12-30)
 
 - **A date without its year** (`period`): `formatDayMonth` writes the day and the month in the order and with the signs of the
   person's date format, `formatListDate` a date as a list says it, with the year only when it is not this one, and
