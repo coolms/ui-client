@@ -5,6 +5,10 @@
 - **The fields of a template** (`template-fields`): `templateFieldEntries` turns the server's answer on what a template may use
   into entries of an editor's side panel, each under its heading, with the name a person knows and the text that is put in.
   `isTemplateFile` says of which files they are asked, `templateFieldsUrl` where.
+- **The short field** (`short-field`), for a chat message, a quick reply and a comment: `SHORT_TOOLS` is its formatting in order,
+  `typedFormat` what turns into formatting as one types (one asterisk on each side is bold, a hyphen and a space begin a
+  list), `shortFieldShown` where the tools stand: over the selected words or in a bar on a wide field, in a row at the keyboard
+  on a narrow or touched one.
 
 ## 0.1.0-alpha.36 (2026-12-28)
 

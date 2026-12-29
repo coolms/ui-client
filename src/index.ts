@@ -259,3 +259,5 @@ export {
 export type { SelectionNeed } from './list-selection/list-selection.js';
 export { isTemplateFile, templateFieldEntries, templateFieldsUrl } from './template-fields/template-fields.js';
 export type { TemplateFieldEntry, TemplateFieldKind } from './template-fields/template-fields.js';
+export { SHORT_FIELD_NARROW, SHORT_TOOLS, shortFieldShown, shortTools, typedFormat } from './short-field/short-field.js';
+export type { ShortFieldSeen, ShortFieldShown, ShortTool, ShortToolId, TypedFormat } from './short-field/short-field.js';
