@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
     END_BEFORE_START,
     formatDate,
+    formatDayMonth,
+    formatListDate,
     formatTime,
     openPicker,
     parseDate,
@@ -15,6 +17,7 @@ import {
     todayIn,
     type PeriodProfile,
     type PeriodValue,
+    shortMonthNames,
 } from './period.js';
 
 const NAMED: PeriodProfile = { dateFormat: 'd MMM yyyy', timeFormat: '24h', timeZone: 'Europe/Berlin' };
@@ -36,6 +39,46 @@ describe("the period in the profile's formats", () => {
         const value: PeriodValue = { start: '2026-11-09', end: '2026-11-09', allDay: true };
         expect(periodText(value, NUMERIC)).toBe('2026-11-09');
         expect(periodText(value, NUMERIC)).not.toContain('09.11.2026');
+    });
+});
+
+describe('a date without its year', () => {
+    it.each([
+        ['yyyy-MM-dd', '12-22', '2025-12-22'], ['dd.MM.yyyy', '22.12', '22.12.2025'], ['dd/MM/yyyy', '22/12', '22/12/2025'],
+        ['MM/dd/yyyy', '12/22', '12/22/2025'], ['dd MMM yyyy', '22 Dec', '22 Dec 2025'], ['MMM d, yyyy', 'Dec 22', 'Dec 22, 2025'],
+        [null, '12-22', '2025-12-22'], ['', '12-22', '2025-12-22'],
+    ])('keeps the order and the signs of %s', (format, short, full) => {
+        expect(formatDayMonth('2026-12-22', format)).toBe(short);
+        expect(formatListDate('2026-12-22', format, '2026-12-29')).toBe(short);
+        expect(formatListDate('2025-12-22', format, '2026-12-29')).toBe(full);
+    });
+
+    it.each([
+        ['yyyy-MM-dd', '07-04'], ['dd.MM.yyyy', '04.07'], ['dd/MM/yyyy', '04/07'], ['MM/dd/yyyy', '07/04'],
+        ['dd MMM yyyy', '04 Jul'], ['MMM d, yyyy', 'Jul 4'], ['d MMM yyyy', '4 Jul'],
+    ])('writes a day of one figure as %s does', (format, short) => {
+        expect(formatDayMonth('2026-07-04', format)).toBe(short);
+    });
+
+    it('says the year from the first day of the next one, and of a day that is still to come', () => {
+        expect(formatListDate('2026-12-31', 'dd.MM.yyyy', '2026-12-31')).toBe('31.12');
+        expect(formatListDate('2026-12-31', 'dd.MM.yyyy', '2027-01-01')).toBe('31.12.2026');
+        expect(formatListDate('2027-01-02', 'dd.MM.yyyy', '2026-12-31')).toBe('02.01.2027');
+        expect(formatListDate('2027-01-02', 'dd.MM.yyyy', '2027-01-03')).toBe('02.01');
+    });
+
+    it('leaves what is not a date as it is', () => {
+        expect(formatDayMonth('soon', 'dd.MM.yyyy')).toBe('soon');
+        expect(formatListDate('', 'dd.MM.yyyy', '2026-12-29')).toBe('');
+    });
+
+    it('writes the month in the language of the person', () => {
+        const german = shortMonthNames('de');
+        expect(german).toHaveLength(12);
+        expect(formatDayMonth('2026-05-01', 'd MMM yyyy', german)).toBe('1 Mai');
+        expect(shortMonthNames('en-GB')[8]).toBe('Sep');
+        expect(shortMonthNames('en-GB')).toEqual(shortMonthNames('en-US'));
+        expect(shortMonthNames('no language')).toEqual(shortMonthNames('en'));
     });
 });
 
