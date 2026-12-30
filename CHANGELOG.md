@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.38 (2026-12-30)
 
 - **What Enter does depends on where the cursor is** (`composer`): `composerKey` takes `within`, a list or a block of code, where
   Enter is the text's own (the next item, the end of the list, a new line of code); anywhere else it sends, or is a new line in a
