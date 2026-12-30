@@ -24,25 +24,31 @@ describe('composer: what a key does', () => {
     });
 });
 
-describe('Enter while the bar is open, and on a phone', () => {
-    it('is a new line while the formatting bar is open, in a chat as in a reply, and Ctrl or Cmd sends', () => {
-        for (const enterSends of [true, false]) {
-            expect(composerKey({ key: 'Enter' }, enterSends, { barOpen: true })).toBe('newline');
-            expect(composerKey({ key: 'Enter', mod: true }, enterSends, { barOpen: true })).toBe('send');
+describe('Enter by where the cursor is', () => {
+    it.each(['list', 'code'] as const)('is a new line in a %s, in a chat as in a reply', (within) => {
+        for (const enterSends of [true, false]) expect(composerKey({ key: 'Enter' }, enterSends, { within })).toBe('newline');
+    });
+
+    it('sends anywhere else in a chat, and is a new line in a reply', () => {
+        for (const field of [{}, { within: null }, { within: null, touch: false }]) {
+            expect(composerKey({ key: 'Enter' }, true, field)).toBe('send');
+            expect(composerKey({ key: 'Enter' }, false, field)).toBe('newline');
+        }
+    });
+
+    it('does not decide over Ctrl or Cmd, which always sends, nor over Shift, which is always a new line', () => {
+        for (const within of ['list', 'code', null] as const) for (const enterSends of [true, false]) {
+            expect(composerKey({ key: 'Enter', mod: true }, enterSends, { within })).toBe('send');
+            expect(composerKey({ key: 'Enter', shift: true }, enterSends, { within })).toBe('newline');
         }
     });
 
     it('is always a new line under a finger: the button alone sends', () => {
-        for (const mod of [true, false]) expect(composerKey({ key: 'Enter', mod }, true, { touch: true })).toBe('newline');
+        for (const within of ['list', 'code', null] as const) for (const mod of [true, false]) expect(composerKey({ key: 'Enter', mod }, true, { within, touch: true })).toBe('newline');
     });
 
-    it('stays the composition\'s, whatever the field', () => {
-        expect(composerKey({ key: 'Enter', isComposing: true }, true, { barOpen: true, touch: true })).toBe('ignore');
-    });
-
-    it('answers as before with the bar closed and a mouse', () => {
-        expect(composerKey({ key: 'Enter' }, true, { barOpen: false, touch: false })).toBe('send');
-        expect(composerKey({ key: 'Enter' }, false, {})).toBe('newline');
+    it('stays the composition\'s, wherever the cursor is', () => {
+        for (const within of ['list', 'code', null] as const) expect(composerKey({ key: 'Enter', isComposing: true }, true, { within, touch: true })).toBe('ignore');
     });
 });
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **What Enter does depends on where the cursor is** (`composer`): `composerKey` takes `within`, a list or a block of code, where
+  Enter is the text's own (the next item, the end of the list, a new line of code); anywhere else it sends, or is a new line in a
+  reply. Ctrl/Cmd+Enter sends and Shift+Enter is a new line everywhere; under a finger nothing changes. **Type change**:
+  `ComposerFieldNow` has `within` in place of `barOpen`, since whether a formatting bar is open changes nothing any more.
+
 ## 0.1.0-alpha.37 (2026-12-30)
 
 - **A date without its year** (`period`): `formatDayMonth` writes the day and the month in the order and with the signs of the

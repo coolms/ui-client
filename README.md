@@ -116,13 +116,14 @@ import { canSend, composerKey, composerRows } from '@coolms/ui-client';
 
 composerKey({ key: 'Enter', shift: false, isComposing: false });   // 'send'
 composerKey({ key: 'Enter', shift: true });                        // 'newline'
+composerKey({ key: 'Enter' }, true, { within: 'list' });           // 'newline': the next item
 canSend({ text: '  ', attachments: 1 });                           // true
 composerRows({ contentHeight: field.scrollHeight, lineHeight: 20, padding: 16 });   // { rows: 3, scrolls: false }
 ```
 
 | Function | |
 |---|---|
-| `composerKey(input, enterSends?)` | What a key in the field does: `send`, `newline` or `ignore`. In a chat composer (`enterSends`, the default) Enter and Ctrl/Cmd+Enter send, Shift+Enter and Alt+Enter start a new line. In a reply box Enter starts a new line and only Ctrl/Cmd+Enter sends. A key while an input method is composing is always `ignore`. |
+| `composerKey(input, enterSends?, field?)` | What a key in the field does: `send`, `newline` or `ignore`. In a chat composer (`enterSends`, the default) Enter and Ctrl/Cmd+Enter send, Shift+Enter and Alt+Enter start a new line. In a reply box Enter starts a new line and only Ctrl/Cmd+Enter sends. In a list or a block of code (`field.within`) Enter is the text's own: the next item, or the next line. Under a finger (`field.touch`) Enter is always a new line and the button alone sends. A key while an input method is composing is always `ignore`. |
 | `canSend({ text, attachments?, sending?, holding? })` | Whether Send is offered: text other than spaces, or a file; never while a send is in flight or a file is uploading or failed. |
 | `composerRows({ contentHeight, lineHeight, padding?, min?, max? })` | The rows the field takes for what is written, from its measured height (wrapped lines count), between `min` (1) and `max` (5, `COMPOSER_MAX_ROWS`); `scrolls` past `max`; under a pixel over is rounding. |
 
