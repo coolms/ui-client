@@ -23,8 +23,8 @@ export interface ComposerKeyInput {
 
 /** How the field stands when the key comes. */
 export interface ComposerFieldNow {
-    /** The person keeps the formatting bar open. */
-    readonly barOpen?: boolean;
+    /** What the cursor stands in, when Enter belongs to it: an item of a list, or a block of code. */
+    readonly within?: 'list' | 'code' | null;
     /** The pointer in use is a finger, `(pointer: coarse)`. */
     readonly touch?: boolean;
 }
@@ -37,8 +37,9 @@ export interface ComposerFieldNow {
  * Without it (a reply written in a box, where Enter is a new line):
  *   Enter, Shift+Enter, Alt+Enter   a new line
  *   Ctrl/Cmd+Enter                  send
- * While the person keeps the formatting bar open (`barOpen`), Enter is a new line in both, so that a list can be written, and
- * Ctrl/Cmd+Enter sends. On a phone or tablet (`touch`) Enter is always a new line, and the button alone sends.
+ * In an item of a list or a block of code (`within`) Enter is the text's own in both: it begins the next item, ends the list
+ * at an empty one, or begins a new line of code. Whether a formatting bar is open changes nothing. On a phone or tablet
+ * (`touch`) Enter is always a new line, and the button alone sends.
  * Any key while an input method is composing is the composition's, and any other key is the field's own typing:
  * `ignore`, which leaves the key to the browser. A new line is the field's own too; `newline` says it is not a send,
  * so the wrapper lets the browser insert it.
@@ -47,7 +48,8 @@ export function composerKey(input: ComposerKeyInput, enterSends = true, field: C
     if (input.isComposing === true || input.key !== 'Enter') return 'ignore';
     if (field.touch === true) return 'newline';
     if (input.mod === true) return 'send';
-    if (input.shift === true || input.alt === true || field.barOpen === true) return 'newline';
+    if (input.shift === true || input.alt === true) return 'newline';
+    if (field.within === 'list' || field.within === 'code') return 'newline';
     return enterSends ? 'send' : 'newline';
 }
 
