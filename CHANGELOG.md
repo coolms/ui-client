@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The README names every core**: it spoke of two. The description of the package follows. No code changes.
+
 ## 0.1.0-alpha.39 (2026-12-31)
 
 - **What Enter does in a list, case by case** (`@coolms/ui-client/list-cases`, for tests): the next item, a new one before, after or

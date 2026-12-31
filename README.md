@@ -1,12 +1,51 @@
 # @coolms/ui-client
 
 The shared cores of the CoolMS UI kits, without a framework. A core holds a component's state, its rules and its
-keyboard; the Angular kit (`@coolms/ui-angular`) and the React kit draw it. Nothing here touches the page: every
-operation is a pure function from one state to the next, so a core runs and is tested in Node.
+keyboard; the Angular kit (`@coolms/ui-angular`) and the React kit draw it. Nothing here touches the page, so a core
+runs and is tested in Node. Almost every operation is a pure function from one state to the next; the sign-in session
+is the exception, an object that keeps its own state.
 
-Two cores so far: a **dual listbox** (the items available on one side, those chosen on the other, each side a list
-with its own search, its own selection and its own place for the keyboard) and **tabs** (which tab is shown, which one
-the keyboard is on, and the keys between them).
+## What is in it
+
+Each core lies in a folder of its own under `src`, and a comment in it says what it decides and what it leaves to the
+host.
+
+| Controls | |
+|---|---|
+| `dual-listbox` | Items available on one side, those chosen on the other. Described below. |
+| `tabs` | Which tab is shown, which one the keyboard is on. Described below. |
+| `split-button` | One action that works with one press, and a menu of the further ones. |
+| `period` | A field for when something happens, its picker, and how dates and times are written. |
+| `list-selection` | Which actions of a list answer the rows selected. |
+| `person` | A person's initials, for an avatar without a picture. |
+
+| Messages | |
+|---|---|
+| `composer` | What a key in the field does, whether Send is offered, how many rows the field takes. Described below. |
+| `short-field` | The formatting a short text offers, what turns into formatting as one types, and where the tools stand. |
+| `drafts` | Each conversation's unsent text. |
+| `quote` | Which words of a message a selection quotes, and what the quote shows. |
+| `paste` | The files a paste carries. |
+| `typing` | Who is typing, and the line that says it. |
+| `links` | Where a link may lead, and how a long address is shown. |
+
+| Files and editors | |
+|---|---|
+| `create-file` | A new file in a folder: its kind, format and name. |
+| `playback` | Playing a file from a URL that expires. Described below. |
+| `editor-shell` | What every editor page shares: opening, saving, leaving. |
+| `editor-actions` | What an editor can do, declared once for its toolbar and its menu. |
+| `toolbar-row` | How many tools fit one row; the rest go into a menu. |
+| `side-panel` | The panel beside the page: its entries, search and width. |
+| `template-fields` | The fields a template may use, as entries of that panel. |
+| `zoom` | The zoom of a page or a picture: steps, pinch, pan. |
+
+| Signing in | |
+|---|---|
+| `session` | A sign-in kept alive: its tokens renewed, one session for each server. |
+
+`@coolms/ui-client/list-cases` is an entry for tests: what Enter does in a list, case by case, for every field built
+on `short-field`.
 
 ## Install
 
@@ -16,8 +55,8 @@ npm install @coolms/ui-client
 
 ES modules with their type declarations; no runtime dependencies.
 
-This is an alpha: npm points `latest` at it, since it is the first version, so a plain install takes it. A stable version
-will move `latest`.
+This is an alpha: there is no stable version yet, so npm points `latest` at the newest alpha and a plain install takes
+it. A stable version will move `latest`.
 
 ## The dual listbox
 
