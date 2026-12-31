@@ -7,8 +7,8 @@ is the exception, an object that keeps its own state.
 
 ## What is in it
 
-Each core lies in a folder of its own under `src`, and its first comment says what it decides and what it leaves to
-the host.
+Each core lies in a folder of its own under `src`, and a comment in it says what it decides and what it leaves to the
+host.
 
 | Controls | |
 |---|---|
@@ -22,7 +22,7 @@ the host.
 | Messages | |
 |---|---|
 | `composer` | What a key in the field does, whether Send is offered, how many rows the field takes. Described below. |
-| `short-field` | The formatting a short text offers, and what turns into formatting as one types. |
+| `short-field` | The formatting a short text offers, what turns into formatting as one types, and where the tools stand. |
 | `drafts` | Each conversation's unsent text. |
 | `quote` | Which words of a message a selection quotes, and what the quote shows. |
 | `paste` | The files a paste carries. |
