@@ -17,6 +17,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./list-cases": {
+      "types": "./dist/short-field/list-cases.d.ts",
+      "import": "./dist/short-field/list-cases.js",
+      "default": "./dist/short-field/list-cases.js"
     }
   },
   "sideEffects": false,
