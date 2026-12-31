@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.39 (2026-12-31)
 
 - **What Enter does in a list, case by case** (`@coolms/ui-client/list-cases`, for tests): the next item, a new one before, after or
   inside another, the end of the list, a list parted in two, and the numbers that follow. The fields built on `short-field`, the web's and
